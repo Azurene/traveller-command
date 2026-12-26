@@ -14,3 +14,32 @@
 **/session-report.txt
 .DS_Store
 Thumbs.db
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Private documents and archives
+*.pdf
+*.zip
+*.xlsx
+
+# Additional private directories at any depth
+**/private/
+**/backups/
+**/exports/
+**/private-starters/
+**/session-notes/
+
+# Development files
+node_modules/
+.vscode/
+.idea/
+*.log
+
+# Cloudflare deployment files
+.wrangler/
+.dev.vars
+.dev.vars.*
