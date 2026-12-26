@@ -1,0 +1,16 @@
+# Keep actual campaign records OUTSIDE the repository.
+/private/
+/backups/
+/exports/
+/private-starters/
+**/*-backup-*.json
+**/traveller-characters-*.json
+**/traveller-campaign-*.json
+**/traveller-lifepath-*.json
+**/*_Character.json
+**/*_Lifepath.json
+**/*_Traveller.md
+**/*-GM.md
+**/session-report.txt
+.DS_Store
+Thumbs.db

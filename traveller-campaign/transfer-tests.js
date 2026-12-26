@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict');
+const T=require('./Traveller_Lifepath/character-transfer.js');
+const E=require('./Traveller_Lifepath/engine.js');
+const c=E.newCharacter('test-id','Test Traveller');
+c.finished=true;c.cash=25000;c.stats.INT=10;c.skills=[{name:'Investigate',specialty:'',level:2}];
+assert.deepEqual(T.read(T.pack(c)),[c]);
+assert.deepEqual(T.read({schema:'traveller-lifepath',version:1,settings:{currency:'GU'},characters:[c]}),[c]);
+assert.equal(T.match(c,[]).kind,'new');
+assert.equal(T.match(c,[{name:'Renamed',sourceId:c.id}]).kind,'id');
+assert.equal(T.match(c,[{name:' test traveller '}]).kind,'name');
+assert.throws(()=>T.match(c,[{name:c.name,sourceId:'different'}]));
+assert.throws(()=>T.read({schema:'wrong',version:1}));
+assert.throws(()=>T.pack({...c,cash:-1}));
+assert.throws(()=>T.pack({...c,skills:[...c.skills,...c.skills]}));
+assert.equal(T.dm(9),1);assert.equal(T.limits.Blade[0],1000);
+console.log('Transfer tests passed');

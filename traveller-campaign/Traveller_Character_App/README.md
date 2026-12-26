@@ -1,0 +1,60 @@
+# Traveller — Character Command
+
+An offline companion to the Resource Command app for your Travellers. Built with plain HTML, CSS and JavaScript. No libraries, network requests, accounts or installation are required.
+
+## Launch
+
+1. Extract the entire ZIP to a permanent folder.
+2. Open `index.html` in your browser. Keep all files together.
+3. Use the same browser, profile and folder path each time. Do not use private browsing if you want persistent storage.
+4. Export JSON at the end of each session. Import a saved JSON backup to resume on another browser or computer.
+
+If your browser blocks storage or scripts for local files, use a local server instead. With Python installed, open a terminal in the repository root and run:
+
+```sh
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+On Windows, `py -m http.server 8765 --bind 127.0.0.1` may be appropriate. Open `http://127.0.0.1:8765/` and choose Character Command. Stop the server with Ctrl+C. Use the same address/port each time; file and HTTP storage are separate. Export and import to migrate between them.
+
+## Views
+
+- Party overview: characteristic and skill matrices, live training count and missing specialities. Search all 39 core skills. Select a name to open their dossier.
+- Character dossier: permanent and current scores, automatic DMs, recorded skills, notes, check calculator and printable overview. Add or adjust skills with a reason; confirm missing specialities before applying positive-level bonuses. Current scores can be reduced for injuries and restored for recovery.
+- Training & study: start one project per Traveller, record completed weeks, resolve study checks and apply earned skill increases automatically.
+- Change log: session-labelled changes, training outcomes, and manual edits. Enter the session/date at the top before recording changes.
+- Rules & settings: reminders and reset to the empty starter (with confirmation).
+
+## Training example
+
+A Traveller has Deception 1. Start a Deception training project. The target is level 2, requiring two successful Study Periods. Record eight fully completed weeks and resolve the check using the actual 2D total (or the built-in roll button), EDU DM and any Referee-approved situational DM. On failure the eight weeks are consumed, but earlier successful periods remain. On the second success, the app changes Deception to 2 and closes the project.
+
+A new skill starts at 0 after one successful Study Period. If the skill has specialities, choose one when training to level 1. Other branches are treated as level 0 once any branch is known. Athletics uses STR, DEX or END rather than EDU. Jack-of-all-Trades cannot be trained. The cap is 3 × (base INT + base EDU) total positive skill levels. No level-4 creation cap is imposed on post-career training. Training does not automatically increase characteristics. The Referee may manually edit scores or skills for other approved reasons.
+
+Training weeks need not be consecutive; only count full weeks with at least eight hours of study daily. Do not count the same time twice. One active project per Traveller is a workflow choice; cancelling discards the current project progress. Use the minus-week control to correct a mistakenly logged week before resolving it. A resolved check is logged; if a major mistake occurs, restore a pre-change backup or make an explicitly documented manual correction. The app does not automatically track campaign calendar time.
+
+## Data and sources
+
+This public starter contains no character records. Restore your own Character Command backup or import individual Lifepath characters. Recorded DM differences are flagged against permanent scores; a difference may reflect a later characteristic edit.
+
+Rules: Traveller Core Rulebook Update 2022, pp. 9 (characteristics), 16 (creation skill limits), 55 (post-career training), 58–72 (skills and tasks). Permanent scores are used for the skill cap as a Referee-friendly interpretation; current scores drive checks. The quick check calculator handles standard checks, not Boons, Banes or task chains. Permanent scores above 15 require Referee approval for exceptions; the app allows scores up to 99. This app is independent of Resource Command and does not change financial or equipment data.
+
+## Files
+
+- `index.html`: interface.
+- `styles.css`: responsive dark theme and print layout.
+- `app.js`: state, rules, validation and rendering.
+- `campaign.json`: initial data in editable JSON format. Import this file to restore the empty starter or import a modified compatible seed.
+- `seed.js`: identical initial JSON data wrapped in a JavaScript assignment so opening the HTML directly does not require fetch or a server.
+- `README.md`: this guide.
+
+Live data is saved in localStorage, not written directly to campaign.json. The export button downloads the complete current state (including training and change log). If storage is unavailable the app displays a warning and can still work in memory; export before closing. Avoid editing the same campaign in multiple tabs concurrently; there is no multi-user synchronisation. Import replaces current data after confirmation; export first.
+
+## Verification
+
+The app was exercised in Chromium with the HTML, CSS and scripts loaded into a test page and simulated localStorage. Tested: all 39 skills, characteristic edits, task checks, a level-2 training project with both successes and a failure, new Athletics 0 training using DEX, speciality confirmation, export/import and rejection of invalid JSON. Native file and local-server navigation were blocked by the test environment's browser policy, so actual on-disk browser persistence was not independently verified.
+
+## Character transfer update
+
+Use **Import character** to merge a Lifepath export or choose a character from a Lifepath backup. **Restore backup JSON** is for this app’s own full backup and replaces its data after confirmation. Existing records are matched by permanent ID or confirmed name; reimport preserves existing fields unless explicitly selected. Back up before upgrading.
+The party can grow as characters are imported. Active training prevents replacement of skills.

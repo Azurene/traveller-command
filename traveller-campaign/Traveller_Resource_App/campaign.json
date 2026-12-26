@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "settings": {
+    "name": "Traveller Campaign",
+    "session": "Session 1",
+    "tl": 10,
+    "shareValue": 1000000
+  },
+  "accounts": [
+    {
+      "id": "Party fund",
+      "cash": 0,
+      "shares": 0,
+      "passages": 0,
+      "pension": 0,
+      "tas": false
+    }
+  ],
+  "transactions": [],
+  "equipment": []
+}
