@@ -1,20 +1,26 @@
+
 {
-  "version": 3,
-  "campaign": {
-    "title": "Traveller Campaign Tracker",
-    "subtitle": "Blank campaign",
-    "eyebrow": "GM utility"
-  },
-  "activeSession": "1",
-  "trackers": [],
-  "sessions": [
-    {
-      "id": "1",
-      "title": "Session 1",
-      "discoveryTitle": "Discoveries",
-      "clues": [],
-      "notes": []
+    "version": 3,
+    "campaign": {
+        "title": "Traveller Campaign Tracker",
+        "subtitle": "Blank campaign",
+        "eyebrow": "GM utility"
+    },
+    "activeSession": "1",
+    "trackers": [],
+    "sessions": [
+        {
+            "id": "1",
+            "title": "Session 1",
+            "discoveryTitle": "Discoveries",
+            "clues": [],
+            "notes": []
+        }
+    ],
+    "history": [],
+    "clock": {
+        "elapsed": 0,
+        "countdowns": [],
+        "history": []
     }
-  ],
-  "history": []
 }

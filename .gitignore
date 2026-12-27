@@ -38,6 +38,8 @@ node_modules/
 .vscode/
 .idea/
 *.log
+node_modules/
+npm-debug.log*
 
 # Cloudflare deployment files
 .wrangler/

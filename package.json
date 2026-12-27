@@ -1,0 +1,27 @@
+{
+  "name": "traveller",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "http-server docs -a 127.0.0.1 -p 8000 -c-1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Azurene/traveller-command.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Azurene/traveller-command/issues"
+  },
+  "homepage": "https://github.com/Azurene/traveller-command#readme",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}
