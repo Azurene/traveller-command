@@ -40,6 +40,74 @@
 
       <section id="track"><label for="reason">Reason for next tracker change (optional)</label><input id="reason"
           placeholder="Record the event that caused the change">
+
+        <div class="row spread tracker-toolbar">
+          <h2>Campaign Trackers</h2>
+          <button type="button" onclick="openTrackerEditor()">
+            + Create Tracker
+          </button>
+        </div>
+
+        <dialog id="trackerEditor">
+          <form id="trackerForm">
+
+            <h2 id="trackerEditorTitle">Create Tracker</h2>
+
+            <label for="trackerName">Tracker name</label>
+            <input id="trackerName" required placeholder="e.g. Political tensions">
+
+            <div class="tracker-form-grid">
+
+              <div>
+                <label for="trackerMin">Minimum level</label>
+                <input id="trackerMin" type="number" value="0" required step="1">
+              </div>
+
+              <div>
+                <label for="trackerMax">Maximum level</label>
+                <input id="trackerMax" type="number" value="5" required step="1">
+              </div>
+
+              <div>
+                <label for="trackerStart">Starting level</label>
+                <input id="trackerStart" type="number" value="0" required step="1">
+              </div>
+
+              <div>
+                <label for="trackerColor">Tracker colour</label>
+                <input id="trackerColor" type="color" value="#85c4d6">
+              </div>
+
+            </div>
+
+            <label for="trackerGuidance">
+              Adjustment guidance
+            </label>
+
+            <textarea id="trackerGuidance" placeholder="When should this counter increase or decrease?">
+        </textarea>
+
+            <h3>Tracker levels</h3>
+
+            <button type="button" onclick="buildTrackerLevels()">
+              Generate level fields
+            </button>
+
+            <div id="trackerLevelFields"></div>
+
+            <p id="trackerEditorError" role="alert"></p>
+
+            <div class="row controls">
+              <button type="submit">Save Tracker</button>
+
+              <button type="button" onclick="closeTrackerEditor()">
+                Cancel
+              </button>
+            </div>
+
+          </form>
+        </dialog>
+
         <div id="cards" class="toolbar"></div>
       </section>
       <section id="clues" hidden class="panel">
@@ -155,6 +223,6 @@
   </main>
   <script src="app.js" defer></script>
   <script src="clock.js" defer></script>
+  <script src="trackers.js" defer></script>
 </body>
-
 </html>
