@@ -1,0 +1,372 @@
+:root {
+  color-scheme: dark;
+  --bg: #111820;
+  --panel: #19242f;
+  --line: #344454;
+  --muted: #aab9c8;
+  --ink: #eaf0f5;
+  --accent: #85c4d6
+}
+
+* {
+  box-sizing: border-box
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 system-ui, sans-serif
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: clamp(16px, 4vw, 36px)
+}
+
+h1 {
+  font-size: clamp(25px, 4vw, 36px);
+  line-height: 1.2;
+  margin: 8px 0
+}
+
+h2 {
+  font-size: 19px;
+  margin: 0 0 12px
+}
+
+h3 {
+  font-size: 16px;
+  margin: 0
+}
+
+p {
+  margin: 8px 0;
+  color: var(--muted)
+}
+
+small,
+.muted {
+  color: var(--muted)
+}
+
+#eyebrow {
+  letter-spacing: .14em;
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--accent)
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  background: #202e3b;
+  border: 1px solid #46596c;
+  border-radius: 7px;
+  padding: 10px 13px
+}
+
+button {
+  cursor: pointer
+}
+
+button:hover {
+  background: #30475a
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: default
+}
+
+button.primary,
+button.active {
+  background: #285569;
+  border-color: #6295a8
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px
+}
+
+nav,
+.row {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  align-items: center
+}
+
+.spread {
+  justify-content: space-between
+}
+
+.toolbar {
+  margin: 18px 0
+}
+
+#message {
+  min-height: 25px;
+  color: var(--muted)
+}
+
+#message.error {
+  color: #ffb0a9
+}
+
+#message.dirty {
+  color: #efc38b
+}
+
+#cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px
+}
+
+article,
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px
+}
+
+article {
+  display: flex;
+  flex-direction: column;
+  gap: 10px
+}
+
+.score {
+  font-size: 25px;
+  font-weight: 650;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums
+}
+
+.segments {
+  display: flex;
+  gap: 4px
+}
+
+.segments button {
+  flex: 1;
+  padding: 0;
+  height: 18px;
+  border: 0;
+  background: #344454;
+  min-width: 0
+}
+
+.status {
+  font-weight: 650
+}
+
+.description {
+  flex: 1;
+  min-height: 44px
+}
+
+.controls button {
+  flex: 1
+}
+
+details {
+  font-size: 13px;
+  color: var(--muted)
+}
+
+summary {
+  cursor: pointer
+}
+
+label {
+  display: block;
+  margin: 10px 0 5px
+}
+
+textarea,
+input:not([type=checkbox]) {
+  width: 100%
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--line)
+}
+
+.check input {
+  margin-top: 5px;
+  accent-color: #85c4d6
+}
+
+.done {
+  text-decoration: line-through;
+  color: var(--muted)
+}
+
+.entry {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line)
+}
+
+progress {
+  width: 100%;
+  height: 12px;
+  accent-color: #85c4d6
+}
+
+footer {
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px
+}
+
+[hidden] {
+  display: none !important
+}
+
+#sessionSelect {
+  max-width: 100%
+}
+
+.sessionbar {
+  margin: 18px 0
+}
+
+#empty {
+  margin-top: 22px
+}
+
+code {
+  color: var(--accent)
+}
+
+/* Campaign Clock */
+
+.clock-display {
+  text-align: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+  margin: 16px 0;
+}
+
+.clock-value {
+  font-size: clamp(26px, 5vw, 42px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  margin-top: 8px;
+}
+
+.clock-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.clock-controls button {
+  flex: 1 1 auto;
+}
+
+.clock-controls input {
+  flex: 1;
+  width: auto;
+  min-width: 80px;
+}
+
+.clock-controls select {
+  flex: 1;
+}
+
+#countdownCards {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+  margin: 16px 0;
+}
+
+.countdown-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.countdown-time {
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.countdown-progress {
+  width: 100%;
+  height: 12px;
+  background: var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 12px 0;
+}
+
+.countdown-progress-fill {
+  height: 100%;
+  background: #75c6b3;
+  transition: width 0.2s ease;
+}
+
+.countdown-warning {
+  color: #e1a36b;
+}
+
+.countdown-critical {
+  color: #e08383;
+}
+
+.countdown-expired {
+  border-color: #e08383;
+  background: #382329;
+}
+
+.countdown-event {
+  padding: 10px;
+  margin: 8px 0;
+  background: var(--panel);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.clock-history-entry {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+#campaignClock hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 24px 0;
+}
