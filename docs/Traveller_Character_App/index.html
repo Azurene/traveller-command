@@ -1,1 +1,63 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Traveller | Character Command</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="../suite-nav.css"></head><body><div class="suite-nav"><a href="../index.html">&larr; All applications</a><span>Traveller campaign toolkit</span></div><div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-mark">T<span>/</span></div><div><strong>TRAVELLER</strong><small>CHARACTER COMMAND</small></div></div><div class="side-label">CAMPAIGN OPERATIONS</div><nav id="nav"><button data-page="party" class="active">01 <span>Party overview</span></button><button data-page="character">02 <span>Character dossier</span></button><button data-page="training">03 <span>Training & study</span></button><button data-page="history">04 <span>Change log</span></button><button data-page="guide">05 <span>Rules & settings</span></button></nav><div class="side-bottom"><span class="status-dot"></span> <span id="storageStatus">Local workspace</span><br>CORE RULEBOOK 2022<br>REFEREE EDITION</div></aside><main><header class="top"><div><div class="eyebrow">CAMPAIGN / CHARACTER RECORDS</div><h1>Character Command</h1><p>Skills, characteristics and ongoing training.</p></div><div class="actions"><label class="session-label">Session / date<input id="session" maxlength="100" aria-label="Session or date"></label><button class="secondary" id="importBtn">Restore backup JSON</button><button type="button" id="transferBtn" class="secondary">Import character</button><button class="primary" id="exportBtn">Export JSON</button><input type="file" id="file" accept=".json,application/json" hidden></div></header><div id="notice" role="status" hidden></div><div id="content"></div><footer><span>TRAVELLER / CHARACTER COMMAND</span><span>LOCAL DATA · NO NETWORK REQUIRED</span></footer></main></div><dialog id="dialog"><form id="modalForm"><div class="dialog-head"><h2 id="dialogTitle"></h2><button type="button" class="close" id="closeDialog" aria-label="Close">×</button></div><div id="dialogBody"></div><div id="dialogError" class="error" role="alert"></div><div class="dialog-actions"><button type="button" class="secondary" id="cancelDialog">Cancel</button><button class="primary" type="submit" id="dialogSubmit">Save</button></div></form></dialog><script src="seed.js"></script><script src="character-transfer.js"></script><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Traveller | Character Command</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../suite-nav.css">
+</head>
+
+<body>
+  <div class="suite-nav"><a href="../index.html">&larr; All applications</a><span>Traveller campaign toolkit</span>
+  </div>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">T<span>/</span></div>
+        <div><strong>TRAVELLER</strong><small>CHARACTER COMMAND</small></div>
+      </div>
+      <div class="side-label">CAMPAIGN OPERATIONS</div>
+      <nav id="nav"><button data-page="party" class="active">01 <span>Party overview</span></button><button
+          data-page="character">02 <span>Character dossier</span></button><button data-page="training">03 <span>Training
+            & study</span></button><button data-page="history">04 <span>Change log</span></button><button
+          data-page="guide">05 <span>Rules & settings</span></button></nav>
+      <div class="side-bottom"><span class="status-dot"></span> <span id="storageStatus">Local workspace</span><br>CORE
+        RULEBOOK 2022<br>REFEREE EDITION</div>
+    </aside>
+    <main>
+      <header class="top">
+        <div>
+          <div class="eyebrow">CAMPAIGN / CHARACTER RECORDS</div>
+          <h1>Character Command</h1>
+          <p>Skills, characteristics and ongoing training.</p>
+        </div>
+        <div class="actions"><label class="session-label">Session / date<input id="session" maxlength="100"
+              aria-label="Session or date"></label><button class="secondary" id="importBtn">Restore backup
+            JSON</button><button type="button" id="transferBtn" class="secondary">Import character</button><button
+            class="primary" id="exportBtn">Export JSON</button><input type="file" id="file"
+            accept=".json,application/json" hidden></div>
+      </header>
+      <div id="notice" role="status" hidden></div>
+      <div id="content"></div>
+      <footer><span>TRAVELLER / CHARACTER COMMAND</span><span>LOCAL DATA · NO NETWORK REQUIRED</span></footer>
+    </main>
+  </div>
+  <dialog id="dialog">
+    <form id="modalForm">
+      <div class="dialog-head">
+        <h2 id="dialogTitle"></h2><button type="button" class="close" id="closeDialog" aria-label="Close">×</button>
+      </div>
+      <div id="dialogBody"></div>
+      <div id="dialogError" class="error" role="alert"></div>
+      <div class="dialog-actions"><button type="button" class="secondary" id="cancelDialog">Cancel</button><button
+          class="primary" type="submit" id="dialogSubmit">Save</button></div>
+    </form>
+  </dialog>
+  <script src="seed.js"></script>
+  <script src="character-transfer.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
