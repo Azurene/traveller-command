@@ -58,3 +58,16 @@ The app was exercised in Chromium with the HTML, CSS and scripts loaded into a t
 
 Use **Import character** to merge a Lifepath export or choose a character from a Lifepath backup. **Restore backup JSON** is for this app’s own full backup and replaces its data after confirmation. Existing records are matched by permanent ID or confirmed name; reimport preserves existing fields unless explicitly selected. Back up before upgrading.
 The party can grow as characters are imported. Active training prevents replacement of skills.
+
+## Connections update
+
+- Each dossier has a Connections section and a quick-jump button. The sidebar Connections directory searches across all Travellers, including incoming links. Use the dossier map to navigate to linked Travellers.
+- Add a named NPC, organisation or another Traveller; select a linked Traveller from the dropdown to establish an ID-based directional connection. Incoming connections are visible in the target dossier but do not imply reciprocal feelings. Unlinked names are searchable; matching names are not automatically merged or linked to Foundry.
+- Use Edit to update relationship type, status, affiliation, location, dates, optional trust/loyalty (0–5), favors, known information and GM notes. Log interaction records the session/date and details. Archive hides a connection from the active map while retaining its history; restore it via Archived connections or the directory filter.
+- New manual connections are private by default. Export known connections produces a Markdown list of only the selected Traveller's outgoing, nonarchived, explicitly known connections, with name/type/status/known information. Review it before sharing. The full app, print overview, history and JSON backups are GM-only, not password protected.
+- New Lifepath imports automatically add career connections. On reimport, select Add missing career connections if desired; matching original imported records or existing name/type combinations are skipped. Existing relationships, including archived records, are not overwritten. Older Character Command backups acquire empty connection arrays and local dossier IDs automatically; existing free-text notes are not parsed. Add existing career contacts manually or reimport their Lifepath files. No live synchronization with Foundry.
+- Storage key and backup version are unchanged. Keep private backups outside the public repository. Export a full backup before replacing files. Replace only index.html, app.js, styles.css, README.md and add connections.js; the supplied seed.js, campaign.json and character-transfer.js are unchanged public templates. Keep the parent suite-nav.css and launcher in place. No npm dependencies required.
+
+### Upgrade verification
+
+The connections update passed Node syntax checks and Chromium interface tests with simulated localStorage: old backup restoration, add/edit/link, incoming relationships, interactions, archive/restore, directory search, known-only Markdown export, storage restoration, full JSON round trip, Lifepath import/reimport, and starting training. Actual localhost navigation was blocked by the test environment; verify using your own npm server before publishing. Add `**/*_Known_Connections.md` to the repository-root .gitignore if you save these exports inside the repository (prefer storing exports outside it).

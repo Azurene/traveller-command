@@ -906,3 +906,26 @@ button:disabled {
     overflow: visible
   }
 }
+/* Character connections */
+.connections-panel { scroll-margin-top: 16px; }
+.connections-panel .panel-head { flex-wrap: wrap; }
+.connection-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:14px; margin:14px 0; }
+.connection-card { background:#101c28; border:1px solid var(--line); border-radius:8px; padding:16px; min-width:0; overflow-wrap:anywhere; }
+.connection-card.archived { border-style:dashed; }
+.connection-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+.connection-details { display:grid; gap:7px; font-size:13px; white-space:pre-wrap; }
+.connection-secret { border-left:3px solid var(--gold); padding:8px 10px; background:#282722; }
+.connection-card details { margin-top:14px; }
+.connection-card summary, .connections-panel summary { cursor:pointer; color:var(--accent); }
+.connection-event { padding:9px 0; border-bottom:1px solid var(--line); white-space:pre-wrap; }
+.connection-actions { margin-top:14px; }
+.connection-map { display:grid; grid-template-columns:minmax(110px, 180px) minmax(0,1fr); align-items:center; gap:18px; padding:16px; border:1px solid var(--line); border-radius:8px; background:var(--bg); }
+.connection-hub { padding:16px; border:1px solid var(--accent); border-radius:8px; text-align:center; color:var(--accent); font-weight:700; overflow-wrap:anywhere; }
+.connection-hub small, .connection-spoke small { display:block; color:var(--muted); font-weight:400; }
+.connection-spokes { display:grid; gap:8px; }
+.connection-spoke { display:grid; grid-template-columns:20px minmax(0,1fr) minmax(0,1fr); align-items:center; gap:8px; }
+.connection-spoke > span:first-child { color:var(--accent); }
+.connection-spoke button { white-space:normal; overflow-wrap:anywhere; text-align:left; }
+.connection-node { border:1px solid var(--line); border-radius:5px; padding:6px 8px; }
+@media(max-width:650px) { .connection-map { grid-template-columns:1fr; } .connection-spoke { grid-template-columns:20px minmax(0,1fr) minmax(0,1fr); } }
+@media print { .connection-card,.connection-map,.connection-hub,.connection-secret { background:white!important;color:black!important; } }
