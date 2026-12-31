@@ -105,3 +105,17 @@ Open **Relationship map** in the sidebar, or use the shortcut in a dossier or Co
 ### Relationship map verification
 
 Node syntax checks and Chromium tests passed for empty state, older and shared-NPC backups, multiple directional relationships to one NPC, separate unlinked identities, archived and visibility filters, focus and search, node/edge inspection, opening the relationship editor, pointer dragging, keyboard movement, zoom/pan, layout reset, JSON export/restore, SVG export and mobile layout. The browser environment blocked native localhost navigation, so the interface was loaded with the same scripts and simulated localStorage. Verify real persistence and deployment in your browser. Large dense maps may require manual arrangement, zoom or filtering; the default layout is two-sided rather than a force-directed simulation.
+
+## Relationship directions update
+
+In Connections, select Edit on any existing relationship (or select a line in Relationship map and choose Edit relationship). Choose a direction relative to the dossier owner:
+
+- Outgoing: owner to target (one arrowhead).
+- Incoming: target to owner (one reversed arrowhead).
+- Mutual: same relationship and ratings in both directions (two arrowheads).
+- Undirected: association without arrowheads.
+- Independent both ways: two separate arrows with independent type, status, trust, loyalty, favors, visibility and notes. The incoming fields appear when this mode is selected.
+
+Direction is also available in shared NPC group assignment. The map can filter by direction; outgoing and incoming include the matching side of independent relationships. The Connections directory filters by record mode and displays full Referee cards, even when filtering for known relationships. Known-connections Markdown exports include only explicitly known active sides owned by the selected Traveller, not GM notes, hidden sides or history. Review before sharing.
+
+Existing records migrate to outgoing without changing IDs, NPC links, ratings, history or map layout. Independent sides are part of one relationship record, with shared establishment metadata, archive state and chronological history; logging from a map line labels the relevant side. Switching away from independent mode retains the incoming fields privately for later reuse. Existing reciprocal Traveller records are not merged automatically; they may produce parallel lines. Group assignment creates independent copies for each selected Traveller. No storage key or backup version changes. All maps and full backups remain GM-only. Export a backup before updating.
