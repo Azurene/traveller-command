@@ -136,3 +136,6 @@ The dossier shows actual and hypothetical worn/carried mass, fatigue, gravity an
 ### Equipment mass (2.2.1)
 
 The actual and preview loadouts include negligible mass at 0.1 kg per carried unit. Unknown values remain flagged, and worn armour rules are unchanged. Configure mass in Resource Command.
+
+## Combat loadout (2.3)
+See [Combat loadout](../shared/COMBAT_LOADOUT.md) for modified item statistics, quick readiness, worn armour and saved loadouts.

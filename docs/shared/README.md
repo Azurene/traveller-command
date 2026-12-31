@@ -51,3 +51,6 @@ See [Equipment effects setup and rules](EQUIPMENT_EFFECTS.md). Resource Command 
 ## Physical condition (2.2)
 
 See [PHYSICAL_CONDITION.md](PHYSICAL_CONDITION.md) for worn/carried equipment, fatigue, gravity, clock allocation and condition penalties. The existing equipment test command includes the new regression tests.
+
+## Combat loadout (2.3)
+See [Combat loadout](COMBAT_LOADOUT.md).

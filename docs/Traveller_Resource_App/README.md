@@ -112,3 +112,6 @@ Stats & effects now records actual worn armour quantity, powered support and a d
 ### Equipment mass (2.2.1)
 
 Use Mass classification in Stats & effects, the catalogue or acquisition editor. Negligible items count at 0.1 kg per unit, listed mass uses kg, zero mass is explicit, and unknown values remain flagged. Catalogue changes affect future acquisitions only. See the [physical condition guide](../shared/PHYSICAL_CONDITION.md).
+
+## Combat loadout (2.3)
+See [Combat loadout](../shared/COMBAT_LOADOUT.md) for structured attachment effects, mass, weapon readiness and ammunition links.

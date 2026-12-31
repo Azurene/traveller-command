@@ -23,3 +23,6 @@ require('./physical-condition-tests.js');
 
 // Run the mass classification regression suite with the existing equipment tests.
 require("./equipment-mass-tests.js");
+
+// Combat loadout regression tests.
+require("./combat-loadout-tests.js");

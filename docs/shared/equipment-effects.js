@@ -1,5 +1,6 @@
 /* Explicit, referee-approved equipment effects. No rulebook or campaign data embedded. */
 (function(root){'use strict';
+const Combat=root.CombatLoadout||(typeof require==='function'?require('./combat-loadout.js'):null);
 const attributes=['STR','DEX','END','INT','EDU','SOC'];
 const activations=['Inactive','Equipped','Installed','Active'];
 const kinds={attribute:'Characteristic adjustment',skill:'Learned skill DM',expert:'Expert software (bandwidth)',task:'Conditional task DM',protection:'Armour protection',radiation:'Radiation protection',carry:'Carrying capacity (kg)'};
@@ -52,8 +53,8 @@ function armour(e){return norm(e.category)==='armour';}
 function wornQuantity(e){const m=mechanics(e);if(!carried(e)||!armour(e))return 0;return Math.min(e.qty,m.wornQty??(['Equipped','Active'].includes(m.activation)?1:0));}
 function powered(e){return armour(e)&&carried(e)&&e.inventory?.condition==='Serviceable'&&mechanics(e).activation==='Active'&&(mechanics(e).poweredSupport===true||/\bbattle\s*dress\b/i.test(e.item));}
 function loadRow(e,previewWorn){const {unit,mode:massMode}=massInfo(e.inventory?.stats?.mass),isCarried=carried(e),isArmour=armour(e),worn=isCarried&&isArmour?(previewWorn===undefined?wornQuantity(e):Math.max(0,Math.min(e.qty,previewWorn))):0,ratio=powered(e)?0:.25;
- const full=unit===null?null:massMode==='negligible'?e.qty/10:unit*e.qty, wornUnit=unit===null?null:unit*ratio;
- return {id:e.id,name:e.item,qty:e.qty,unit,massMode,full,wornUnit,worn,isArmour,isCarried,ratio,availability:e.availability,container:mechanics(e).container||e.location||'',mass:!isCarried?0:unit===null?null:massMode==='negligible'?((e.qty-worn)+ratio*worn)/10:unit*(e.qty-worn)+wornUnit*worn};}
+ const att=Combat.attachmentMass(e,massInfo), full=unit===null?null:(unit+att.unit)*e.qty, wornUnit=unit===null?null:(unit+att.unit)*ratio;
+ return {id:e.id,name:e.item,qty:e.qty,unit:unit===null?null:unit+att.unit,massMode,full,wornUnit,worn,isArmour,isCarried,ratio,attachmentUnknown:att.unknown,attachmentMass:att.unit,availability:e.availability,container:mechanics(e).container||e.location||'',mass:!isCarried?0:unit===null?null:(massMode==='negligible'?((e.qty-worn)+ratio*worn)/10:unit*((e.qty-worn)+ratio*worn))+att.unit*((e.qty-worn)+ratio*worn)};}
 function skillLabel(s,p){return s+(p?' ('+p+')':'');}
 function matches(target,s,p){return norm(target)===norm(skillLabel(s,p));}
 function strongest(values){return Math.max(0,...values)+Math.min(0,...values);}
@@ -64,20 +65,23 @@ function calculate(c,items=[]){
   if(m.hostCapacity>0&&['Installed','Active'].includes(m.activation))hosts.set(e.id,{id:e.id,name:e.item,capacity:m.hostCapacity,used:0,programs:[]});
   for(const [index,f] of m.effects.entries()){
    if(armour(e)&&wornQuantity(e)===0&&['protection','radiation'].includes(f.kind))continue;
+   if(Combat.weapon(e)&&Combat.config(e).readiness!=='Unspecified'&&!Combat.usable(e,validItems))continue;
    const row={...f,item:e.item,itemId:e.id,id:e.id+':'+index};
+   if(armour(e)&&['protection','radiation'].includes(f.kind)&&m.effects.find(x=>x.kind===f.kind)===f)row.value=Math.max(0,f.value+(Combat.effective(e).adjustments[f.kind]||0));
    if(f.kind==='expert'){if(m.activation!=='Active'){warnings.push(e.item+': Expert program must be Active.');continue;}expertRows.push({...row,hostId:m.hostId});}else effects.push(row);
   }
   if(armour(e)&&wornQuantity(e)>0&&['Equipped','Active'].includes(m.activation))for(const kind of ['protection','radiation']){
    if(m.effects.some(f=>f.kind===kind))continue;
-   const n=numberStat(e.inventory?.stats?.[kind]);if(n!==null&&Number.isInteger(n))effects.push({kind,value:n,item:e.item,itemId:e.id,stack:false,note:'Recorded armour statistic',target:''});
+   const n=numberStat(Combat.effective(e).stats[kind]);if(n!==null&&Number.isInteger(n))effects.push({kind,value:n,item:e.item,itemId:e.id,stack:false,note:'Recorded armour statistic',target:''});
   }
  }
+ for(const e of validItems.filter(Combat.weapon))effects.push(...Combat.conditional(e,validItems));
  for(const p of expertRows){const h=hosts.get(p.hostId);if(!h||p.hostId===p.itemId){warnings.push(p.item+': No eligible installed/active host.');continue;}h.used+=p.value;h.programs.push(p);}
  for(const h of hosts.values()){if(h.used>h.capacity){warnings.push(h.name+': Bandwidth '+h.used+'/'+h.capacity+' exceeded. All Expert programs on this host are disabled.');continue;}effects.push(...h.programs);}
  for(const a of attributes){const list=effects.filter(e=>e.kind==='attribute'&&e.target===a);effective[a]=Math.max(0,Math.min(99,c.current[a]+strongest(list.map(e=>e.value))));if(list.length)sources.push(...list);}
  const layers={};for(const k of ['protection','radiation']){const list=effects.filter(e=>e.kind===k);const ordinary=list.filter(e=>!e.stack),stacked=list.filter(e=>e.stack);layers[k]={value:Math.max(0,...ordinary.map(e=>e.value))+stacked.reduce((n,e)=>n+e.value,0),sources:list};if(ordinary.length>1)warnings.push('Multiple '+k+' sources: only highest non-stacking value used. Confirm layering.');}
  const loadRows=items.filter(owned).map(e=>loadRow(e));
- const mass=sumMass(loadRows.map(r=>r.mass)),unknown=loadRows.filter(r=>r.isCarried&&r.mass===null).map(r=>r.name);
+ const mass=sumMass(loadRows.map(r=>r.mass)),unknown=loadRows.filter(r=>r.isCarried&&(r.mass===null||r.attachmentUnknown.length)).map(r=>r.name+(r.attachmentUnknown.length?' (attachment mass: '+r.attachmentUnknown.join(', ')+')':''));
  const athletics=['Strength','Endurance'].reduce((n,p)=>n+Math.max(0,...(c.skills||[]).filter(s=>s.skill==='Athletics'&&s.specialty===p).map(s=>s.level)),0);
  const limit=Math.max(0,effective.STR+effective.END+athletics+strongest(effects.filter(e=>e.kind==='carry').map(e=>e.value)));
  return {effective,effects,sources,layers,hosts:[...hosts.values()],warnings,mass,unknown,limit,items,loadRows};
