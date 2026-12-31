@@ -132,3 +132,7 @@ See [Equipment effects setup and rules](../shared/EQUIPMENT_EFFECTS.md). Existin
 ## Encumbrance and physical condition (2.2)
 
 The dossier shows actual and hypothetical worn/carried mass, fatigue, gravity and condition history. Log activity from the Campaign Clock or manually; the quick check calculator includes applicable penalties. See [Physical condition guide](../shared/PHYSICAL_CONDITION.md).
+
+### Equipment mass (2.2.1)
+
+The actual and preview loadouts include negligible mass at 0.1 kg per carried unit. Unknown values remain flagged, and worn armour rules are unchanged. Configure mass in Resource Command.

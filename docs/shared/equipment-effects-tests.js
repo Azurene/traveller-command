@@ -20,3 +20,6 @@ assert.deepEqual(JSON.parse(JSON.stringify(expert)).inventory.mechanics,expert.i
 console.log('Equipment effects tests passed: non-stacking, activation, protection, mass, Expert bandwidth and eligibility, conditional checks, validation and legacy records.');
 // Run the v2.2 rules regression suite as part of the existing npm test:equipment command.
 require('./physical-condition-tests.js');
+
+// Run the mass classification regression suite with the existing equipment tests.
+require("./equipment-mass-tests.js");

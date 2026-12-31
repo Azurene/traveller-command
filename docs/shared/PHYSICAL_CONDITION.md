@@ -1,10 +1,10 @@
 # Traveller Command 2.2 — Encumbrance & physical condition
 
-Rules reference: Traveller Core Rulebook Update 2022, pp. 80–81 (fatigue and gravity), 98 (encumbrance), 100 (powered armour). No proprietary equipment catalogue or campaign data is bundled.
+Rules reference: Traveller Core Rulebook Update 2022, pp. 80–81 (fatigue and gravity), 97 (negligible mass), 98 (encumbrance), 100 (powered armour). No proprietary equipment catalogue or campaign data is bundled.
 
 ## Equipment (Resource Command)
 
-Open Equipment & rewards → Stats & effects. Record the per-unit mass in kg (a numeric value, optionally followed by kg), actual availability, condition, activation and worn armour quantity. A blank worn quantity infers one worn unit from Equipped/Active; explicitly enter 0 to carry all units separately. Set the activation to Equipped for normal armour and Active for powered armour. Worn mass reduction is independent of condition; protection and powered support require serviceable, activated equipment. An active Battle Dress supports its own worn mass; an explicit powered-support flag permits Referee-approved equivalents. Stored, lost or otherwise unavailable gear does not count. Transfers and sales clear worn quantity, container and activation. An item's container/sling/holster is a descriptive label, not a separate inventory hierarchy; record the container's own mass as an item. Unknown mass is not silently treated as a complete load.
+Open Equipment & rewards → Stats & effects. Select Listed (positive numeric kg), Negligible (0.1 kg/unit), Zero, or Unknown mass. Then record actual availability, condition, activation and worn armour quantity. A blank worn quantity infers one worn unit from Equipped/Active; explicitly enter 0 to carry all units separately. Set the activation to Equipped for normal armour and Active for powered armour. Worn mass reduction is independent of condition; protection and powered support require serviceable, activated equipment. An active Battle Dress supports its own worn mass; an explicit powered-support flag permits Referee-approved equivalents. Stored, lost or otherwise unavailable gear does not count. Transfers and sales clear worn quantity, container and activation. An item's container/sling/holster is a descriptive label, not a separate inventory hierarchy; record the container's own mass as an item. Unknown mass is not silently treated as a complete load.
 
 ## Character dossier
 
@@ -25,3 +25,7 @@ The quick check calculator applies encumbrance, fatigue and gravity separately. 
 New fields are optional in old backups and migrate on load. Existing equipment remains unchanged; blank worn quantity uses the legacy activation inference for one unit, not every unit in a stack. Physical condition events start empty (no historical fatigue assumed). Data lives in the existing Character Command and Resource Command domains, included in unified backups. No new storage key or dependency. Export before updating.
 
 Run `node docs/shared/physical-condition-tests.js` or the existing `npm run test:equipment` (which now includes the condition tests). Also run `node docs/shared/core-tests.js`, `node docs/transfer-tests.js` and `node docs/Traveller_Lifepath/tests.js`.
+
+## Equipment mass classifications (2.2.1)
+
+Ten negligible items approximate 1 kg (p. 97). Fractional contributions are added across all carried stacks, without rounding each stack to a whole kg. Unknown and zero are distinct. Older numeric strings and explicit negligible markers are recognised; blank, ambiguous or unrecognised values remain unknown. A confirmed negligible item can be set in either the catalogue or Stats & effects. Acquisitions copy the template; changing a catalogue entry does not rewrite existing owned equipment. The existing `stats.mass` string stores the classification (e.g. `Negligible`, `0`, `0.5`, or an unresolved note). No new backup schema or storage key. Worn armour and powered armour rules still apply. Costs and financial validation are unchanged.

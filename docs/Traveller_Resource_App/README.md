@@ -108,3 +108,7 @@ See [Equipment effects setup and rules](../shared/EQUIPMENT_EFFECTS.md). Existin
 ## Worn equipment and carrying mass (2.2)
 
 Stats & effects now records actual worn armour quantity, powered support and a descriptive carrying container. Character Command reads the same inventory to calculate actual and hypothetical load. See [Physical condition guide](../shared/PHYSICAL_CONDITION.md).
+
+### Equipment mass (2.2.1)
+
+Use Mass classification in Stats & effects, the catalogue or acquisition editor. Negligible items count at 0.1 kg per unit, listed mass uses kg, zero mass is explicit, and unknown values remain flagged. Catalogue changes affect future acquisitions only. See the [physical condition guide](../shared/PHYSICAL_CONDITION.md).
