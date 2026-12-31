@@ -64,3 +64,8 @@ JavaScript syntax and automated logic tests passed for all eight experience/type
 
 Use **Import character** to merge a Lifepath export or choose a character from a Lifepath backup. **Restore backup JSON** is for this app’s own full backup and replaces its data after confirmation. Existing records are matched by permanent ID or confirmed name; reimport preserves existing fields unless explicitly selected. Back up before upgrading.
 Imported background is private by default. Source creation rolls are retained in the dossier backup; gear selections are review placeholders.
+
+
+## Shared Campaign Core (2.0)
+
+This application now uses the suite-wide storage adapter. Existing application JSON exports and imports remain supported. Open the launcher for unified backup and selective restoration. See [shared core guide](../shared/README.md). Reload old tabs before editing after a restore or upgrade.

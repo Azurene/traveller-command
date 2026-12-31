@@ -55,3 +55,6 @@ npm-debug.log*
 
 # Private campaign relationship maps
 **/*_PRIVATE.svg
+
+# Unified private campaign backups
+**/Traveller_Command_*_PRIVATE.json

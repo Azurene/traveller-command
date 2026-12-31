@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 let state = null, filename = 'campaign.json', dirty = false;
 const STORAGE_KEY = 'traveller.campaignTracker.v3.autosave';
 function saveLocal() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ filename, state, savedAt: new Date().toISOString() })); dirty = false; message('Saved locally at ' + new Date().toLocaleTimeString() + '. Export JSON for a portable backup.'); return true; }
+  try { CampaignCore.setItem(STORAGE_KEY, JSON.stringify({ filename, state, savedAt: new Date().toISOString() })); dirty = false; message('Saved locally at ' + new Date().toLocaleTimeString() + '. Export JSON for a portable backup.'); return true; }
   catch (err) { dirty = true; message('Browser save unavailable: ' + err.message + '. Export JSON before closing.', 'error'); return false; }
 }
 const isText = v => typeof v === 'string';
@@ -452,4 +452,6 @@ $('reset').onclick = () => {
 window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
 // Restore the last campaign without requiring a file picker.
-try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const saved = JSON.parse(raw); load(saved.state, saved.filename || 'campaign.json'); if (!dirty) message('Restored locally saved campaign.'); } } catch (err) { message('Could not restore browser save: ' + err.message + '. Load a JSON backup to continue.', 'error'); }
+try { const raw = CampaignCore.getItem(STORAGE_KEY); if (raw) { const saved = JSON.parse(raw); load(saved.state, saved.filename || 'campaign.json'); if (!dirty) message('Restored locally saved campaign.'); } } catch (err) { message('Could not restore browser save: ' + err.message + '. Load a JSON backup to continue.', 'error'); }
+
+CampaignViews.attach("campaignTracker");

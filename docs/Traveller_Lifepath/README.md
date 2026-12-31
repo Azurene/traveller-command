@@ -56,3 +56,8 @@ The rule data was extracted from the supplied 2022 rulebook, with rank table ext
 ## Character transfer update
 
 Use **Export for other apps** for a portable character JSON. The original Character JSON and full backup formats are unchanged. The receiving apps also accept older Lifepath exports.
+
+
+## Shared Campaign Core (2.0)
+
+This application now uses the suite-wide storage adapter. Existing application JSON exports and imports remain supported. Open the launcher for unified backup and selective restoration. See [shared core guide](../shared/README.md). Reload old tabs before editing after a restore or upgrade.

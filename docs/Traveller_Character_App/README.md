@@ -119,3 +119,8 @@ In Connections, select Edit on any existing relationship (or select a line in Re
 Direction is also available in shared NPC group assignment. The map can filter by direction; outgoing and incoming include the matching side of independent relationships. The Connections directory filters by record mode and displays full Referee cards, even when filtering for known relationships. Known-connections Markdown exports include only explicitly known active sides owned by the selected Traveller, not GM notes, hidden sides or history. Review before sharing.
 
 Existing records migrate to outgoing without changing IDs, NPC links, ratings, history or map layout. Independent sides are part of one relationship record, with shared establishment metadata, archive state and chronological history; logging from a map line labels the relevant side. Switching away from independent mode retains the incoming fields privately for later reuse. Existing reciprocal Traveller records are not merged automatically; they may produce parallel lines. Group assignment creates independent copies for each selected Traveller. No storage key or backup version changes. All maps and full backups remain GM-only. Export a backup before updating.
+
+
+## Shared Campaign Core (2.0)
+
+This application now uses the suite-wide storage adapter. Existing application JSON exports and imports remain supported. Open the launcher for unified backup and selective restoration. See [shared core guide](../shared/README.md). Reload old tabs before editing after a restore or upgrade.

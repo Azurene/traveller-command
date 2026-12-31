@@ -6,18 +6,28 @@
   <meta name="description" content="A local-first Traveller campaign toolkit for character creation and referee records.">
   <title>Traveller | Campaign Operations</title>
   <link rel="stylesheet" href="launcher.css">
+  <link rel="stylesheet" href="shared/campaign-ui.css">
 </head>
 <body>
   <main>
     <header class="masthead">
       <div class="brand"><span class="mark">T<span>/</span></span><span>TRAVELLER<br><small>CAMPAIGN OPERATIONS</small></span></div>
-      <span class="version">SUITE 1.0 &middot; CONNECTED EDITION</span>
+      <span class="version">SUITE 2.0 &middot; SHARED CAMPAIGN CORE</span>
     </header>
     <section class="intro">
       <div class="eyebrow">CORE RULEBOOK UPDATE 2022</div>
       <h1>Campaign toolkit</h1>
       <p>Create Travellers, manage NPCs and keep your campaign records in one place. Choose an application to open its workspace.</p>
       <div class="meta"><span>Gold Units (GU)</span><span>TL10 purchasing ceiling</span><span>Local-first storage</span></div>
+    </section>
+    <section class="core-manager" id="campaign-backup" aria-labelledby="backup-title">
+      <div class="eyebrow">REFEREE / SHARED CAMPAIGN</div><h2 id="backup-title">Campaign backup manager</h2>
+      <p id="coreSummary">Reading local saves…</p><div id="coreExportRows" class="core-rows"></div>
+      <button id="coreExport" class="primary" disabled>Export selected applications</button>
+      <hr><h3>Restore or consolidate backups</h3><p>Choose a unified backup or several individual application JSON backups. Missing applications are not erased.</p>
+      <input id="coreFiles" type="file" accept=".json,application/json" multiple aria-label="Choose campaign backup files">
+      <div id="coreRestoreArea" hidden><div id="coreRestoreRows" class="core-rows"></div><button id="coreRestore" class="primary">Restore selected applications</button></div>
+      <p id="coreMessage" role="status">Close other editing tabs before restoring. Keep private exports outside GitHub.</p>
     </section>
     <section aria-labelledby="player-title">
       <div class="section-title"><h2 id="player-title">Player tools</h2><span>01 APPLICATION</span></div>
@@ -36,8 +46,10 @@
         <a class="card" href="Campaign_Tracker_Autosave/index.html"><div class="index">05 / CAMPAIGN</div><h3>Campaign Tracker</h3><p>Manage consequence trackers, discoveries, session notes and campaign history.</p><span class="launch">Open Campaign Tracker <span aria-hidden="true">&rarr;</span></span></a>
       </div>
     </section>
-    <aside class="privacy"><h2>Local data &amp; privacy</h2><p>The hosted starter contains no private party or story records. Restore your own JSON backups inside each app. Records are stored in this browser, not on GitHub, and are not automatically synchronized. The Referee tools are not password-protected. Use a separate browser profile for confidential data and keep backups outside the repository.</p><a href="README.md">Setup &amp; migration instructions</a></aside>
+    <aside class="privacy"><h2>Local data &amp; privacy</h2><p>The hosted starter contains no private party or story records. Restore your own JSON backups here or inside each app. Records are shared within this browser origin, not uploaded to GitHub or synchronized between devices. The Referee tools are not password-protected. Use a separate browser profile for confidential data and keep backups outside the repository.</p><a href="README.md">Setup &amp; migration instructions</a></aside>
     <footer><span>TRAVELLER / CAMPAIGN TOOLKIT</span><span>Unofficial Referee utility &middot; No backend required</span></footer>
   </main>
+  <script src="shared/campaign-core.js"></script>
+  <script src="shared/campaign-backup.js"></script>
 </body>
 </html>

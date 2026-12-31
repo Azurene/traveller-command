@@ -165,9 +165,10 @@ const Connections = (() => {
   }
   function npcEditor(n=null,promote=null){
     const r=promote?.r;
+    const owned=!!n?.sourceId&&!!CampaignCore.read('characterFoundry')?.characters.some(c=>c.id===n.sourceId&&c.type==='NPC');
     const old=n||{id:uid(),name:r?.name||'',occupation:r?.occupation||'',affiliation:r?.affiliation||'',location:r?.location||'',status:'Active',contact:'',gmNotes:'',sourceId:''};
-    openModal(n?'Edit shared NPC':'Create shared NPC',`<p>${promote?'Create a shared identity and link this existing relationship without changing its history or visibility. If this NPC already exists, cancel and use Edit connection to link it.':'Shared identity information is Referee-only. Editing it updates all linked dossier views, not relationship-specific notes.'}</p><div class="form-grid">${input('name','NPC name',old.name)}${input('status','NPC status',old.status)}${input('occupation','Occupation',old.occupation)}${input('affiliation','Affiliation',old.affiliation)}${input('location','Location',old.location)}${input('contact','Contact details',old.contact)}${area('gmNotes','Shared Referee notes',old.gmNotes)}</div>`,f=>{
-      const next={...old};for(const k of npcFields.filter(k=>k!=='sourceId'))next[k]=String(f.get(k)||'').trim();
+    openModal(n?'Edit shared NPC':'Create shared NPC',`<p>${promote?'Create a shared identity and link this existing relationship without changing its history or visibility. If this NPC already exists, cancel and use Edit connection to link it.':owned?'Identity fields are managed in Character Foundry. Edit contact details and local Referee notes here.':'Shared identity information is Referee-only. Editing it updates all linked dossier views, not relationship-specific notes.'}</p><div class="form-grid">${input('name','NPC name',old.name)}${input('status','NPC status',old.status)}${input('occupation','Occupation',old.occupation)}${input('affiliation','Affiliation',old.affiliation)}${input('location','Location',old.location)}${input('contact','Contact details',old.contact)}${area('gmNotes','Shared Referee notes',old.gmNotes)}</div>`,f=>{
+      const next={...old};for(const k of npcFields.filter(k=>k!=='sourceId'&&(!owned||['contact','gmNotes'].includes(k))))next[k]=String(f.get(k)||'').trim();
       check(next.name&&next.status,'NPC name and status are required.');
       if(!n&&npcList().some(x=>norm(x.name)===norm(next.name))&&!confirm('An NPC with this name already exists. Create a separate identity anyway?'))throw Error('Cancelled. Use the existing NPC if appropriate.');
       if(n)npcList()[npcList().indexOf(n)]=next;else npcList().push(next);
@@ -175,6 +176,7 @@ const Connections = (() => {
       log({name:next.name},n?'Shared NPC edited':'Shared NPC created','Shared identity saved.');
       save();render();if(storageOK)notice('Shared NPC saved.');
     });
+    if(owned)for(const k of ['name','status','occupation','affiliation','location'])$('dialogBody').querySelector('[name='+k+']').readOnly=true;
   }
   function memberChoices(rows){
     return `<div class="npc-choice-tools actions"><button type="button" class="secondary small-btn" data-npc-select="all">Select all eligible</button><button type="button" class="secondary small-btn" data-npc-select="none">Clear selection</button></div><div class="npc-choices">${rows.map(({c,disabled=false,reason='',checked=false})=>`<label class="inline"><input type="checkbox" name="members" value="${esc(c.dossierId)}" ${disabled?'disabled':''} ${checked&&!disabled?'checked':''}> <span>${esc(c.name)}${reason?`<small class="muted">${esc(reason)}</small>`:''}</span></label>`).join('')||'<p>No Travellers available.</p>'}</div>`;

@@ -95,3 +95,8 @@ This release replaces the original inventory patch; apply only `Resource_Command
 ### v2 verification
 
 Node syntax checks and Chromium tests with inline scripts and simulated localStorage passed for the prior inventory workflows and new reference display, editing, ordering, removal, search, safe plain-text rendering, template snapshots, validation, export, persistence simulation and restoration of the previous migration. Real localhost / GitHub Pages deployment and native browser persistence were not verified. Test on a disposable backup before publishing.
+
+
+## Shared Campaign Core (2.0)
+
+This application now uses the suite-wide storage adapter. Existing application JSON exports and imports remain supported. Open the launcher for unified backup and selective restoration. See [shared core guide](../shared/README.md). Reload old tabs before editing after a restore or upgrade.
