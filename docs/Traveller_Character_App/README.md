@@ -124,3 +124,7 @@ Existing records migrate to outgoing without changing IDs, NPC links, ratings, h
 ## Shared Campaign Core (2.0)
 
 This application now uses the suite-wide storage adapter. Existing application JSON exports and imports remain supported. Open the launcher for unified backup and selective restoration. See [shared core guide](../shared/README.md). Reload old tabs before editing after a restore or upgrade.
+
+## Equipment effects (v2.1)
+
+See [Equipment effects setup and rules](../shared/EQUIPMENT_EFFECTS.md). Existing records remain inactive until explicitly configured. The unified backup includes the new Resource Command metadata.

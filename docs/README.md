@@ -92,3 +92,7 @@ All applications retain their own source and JSON formats. The root launcher use
 ## Traveller Command 2.0 — shared campaign core
 
 See [Shared Campaign Core](shared/README.md) for migration, unified backup, domain ownership, cross-app references and limitations. Start the suite with `npm start` from the repository root. Use the launcher for unified backup/restore. Keep the same browser profile and origin. Close old application tabs before upgrading or restoring.
+
+## Equipment effects (v2.1)
+
+See [Equipment effects](shared/EQUIPMENT_EFFECTS.md) for activation, effective characteristics, Expert software and the quick check calculator.

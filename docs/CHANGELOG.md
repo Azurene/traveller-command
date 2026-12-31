@@ -20,3 +20,10 @@ Validation: all JavaScript passed syntax checks; the existing transfer and Lifep
 - Foundry NPC identities available in Character Command; linked identity fields owned by Foundry.
 - Shared campaign session and elapsed time display; explicit session adoption in Character and Resource Command.
 - Import saved Lifepath characters without a file in Character Command, Resource Command and Foundry.
+
+## 2.1 — Equipment effects
+
+- Added explicit equipment activation, structured catalogue/inventory effects and Expert host bandwidth validation.
+- Character dossiers and party characteristic matrix derive effective scores; quick checks show equipment-assisted skill and characteristic DMs and opt-in conditional modifiers.
+- Added armour/radiation, weapon and carried-load reference panels; no automatic combat resolution or permanent skill changes.
+- Backward-compatible resource metadata; existing shared storage and unified backups retained. See `shared/EQUIPMENT_EFFECTS.md`.

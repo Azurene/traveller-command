@@ -43,3 +43,7 @@ Unified export: `schema: traveller-command`, `version: 1`, `metadata` (export ti
 ## Verification
 
 Run `node docs/shared/core-tests.js` from the repository root. The core tests use in-memory storage. Existing app validators and interfaces were exercised with the supplied Session 1 backups in Chromium using simulated localStorage. Native HTTP navigation was blocked in the development environment. The launcher restore and invalid-backup rejection were tested using inline validation frames with simulated storage; verify the native HTTP iframe loading and cross-tab persistence on your local npm server before deployment.
+
+## Equipment effects (v2.1)
+
+See [Equipment effects setup and rules](EQUIPMENT_EFFECTS.md). Resource Command owns all effect configuration; derived statistics are not persisted as character data.
