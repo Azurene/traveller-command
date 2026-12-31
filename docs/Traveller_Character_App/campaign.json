@@ -4,5 +4,8 @@
   "session": "Session 1",
   "characters": [],
   "history": [],
-  "npcDirectory": []
+  "npcDirectory": [],
+  "relationshipMap": {
+    "positions": []
+  }
 }

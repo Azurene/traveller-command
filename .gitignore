@@ -52,3 +52,6 @@ npm-debug.log*
 # Private inventory and catalogue exports
 **/*_PRIVATE.json
 **/catalogue-private.json
+
+# Private campaign relationship maps
+**/*_PRIVATE.svg

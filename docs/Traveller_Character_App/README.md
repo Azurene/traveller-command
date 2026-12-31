@@ -90,3 +90,18 @@ Export a fresh Character Command JSON backup before applying the patch. From the
 ### Verification of this update
 
 Node syntax checks and Chromium tests (HTML and scripts injected, simulated localStorage) passed: old backup restoration, Foundry import/reimport, multi-Traveller assignment and select-all, duplicate protection including archived links, individual edits, shared location updates, group interactions, legacy linking and promotion, known-only Markdown export, JSON round trip and private migration. Original skills, characteristics and historical entries were checked during migration. Native localhost navigation was blocked; test actual browser persistence on your own npm server. The separate private migration links two uniquely matching names from the supplied backups; review these links. No additional relationships are created. Keep the private migration outside Git.
+
+
+## Relationship map update
+
+Open **Relationship map** in the sidebar, or use the shortcut in a dossier or Connections directory. The map reads existing directional relationships, not a second inventory of connections. Shared NPC IDs produce one node; unlinked names remain separate nodes until explicitly linked in the Connections editor.
+
+- Drag nodes to arrange them, drag empty space to pan, scroll over the map or use the zoom buttons, and use Fit map to recenter. Select a node or arrow for details; open a dossier, NPC directory entry, or the existing relationship editor from the inspector. Keyboard: Tab to a node or edge, Enter/Space to inspect, arrow keys to move a focused node (Shift for larger steps). The accessible list offers another way to select nodes and edges.
+- Search names, affiliations or locations; focus on a single person's direct relationships; filter by type, known-to-owner or GM-only; optionally include archived relationships or unassigned NPCs. Relationship labels can be hidden. Archived arrows are dashed. Clear filters restores the full active view.
+- Manual node positions are saved in the same campaign JSON and localStorage. Reset layout clears only these positions. Filters, pan, zoom and selection are temporary. Old backups acquire an empty optional relationshipMap field. Invalid layout entries are discarded without changing relationship records.
+- Export SVG saves the current filtered graph (fit to visible nodes, not the current zoom) with a legend. This is a **Referee-only** export: even known-to-owner filters can reveal shared NPC identities or other Travellers' connections. Use the existing per-Traveller known-connections Markdown export for player handouts. Keep all exports outside the public repository, or ignore `**/*_PRIVATE.svg`.
+- No dependencies, network requests or private campaign data are added. This is an incremental update to the Shared NPC Connections version. Back up before upgrading.
+
+### Relationship map verification
+
+Node syntax checks and Chromium tests passed for empty state, older and shared-NPC backups, multiple directional relationships to one NPC, separate unlinked identities, archived and visibility filters, focus and search, node/edge inspection, opening the relationship editor, pointer dragging, keyboard movement, zoom/pan, layout reset, JSON export/restore, SVG export and mobile layout. The browser environment blocked native localhost navigation, so the interface was loaded with the same scripts and simulated localStorage. Verify real persistence and deployment in your browser. Large dense maps may require manual arrangement, zoom or filtering; the default layout is two-sided rather than a force-directed simulation.

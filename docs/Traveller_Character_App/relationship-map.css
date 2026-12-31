@@ -1,0 +1,29 @@
+/* Relationship map: independent, offline SVG workspace. */
+.rm-toolbar { display:flex; flex-wrap:wrap; align-items:end; gap:10px; margin-bottom:12px; }
+.rm-toolbar label { flex:1 1 150px; }
+.rm-toolbar .inline { flex:0 1 auto; }
+.rm-controls { display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin:12px 0; }
+.rm-layout { display:grid; grid-template-columns:minmax(0, 1fr) minmax(230px, 290px); gap:14px; }
+.rm-canvas { min-width:0; border:1px solid var(--line); border-radius:8px; background:#0c131c; overflow:hidden; }
+#rmSvg { display:block; width:100%; height: min(65vh, 620px); min-height:400px; touch-action:none; user-select:none; cursor:grab; }
+#rmSvg.rm-dragging { cursor:grabbing; }
+#rmSvg [data-node] { cursor:grab; }
+#rmSvg [data-edge] { cursor:pointer; }
+#rmSvg [tabindex]:focus-visible { outline:none; }
+#rmSvg [data-node]:focus-visible rect { stroke:#fff; stroke-width:3; }
+#rmSvg [data-edge]:focus-visible .rm-visible-edge { stroke-width:5; }
+.rm-inspector { min-width:0; padding:14px; border:1px solid var(--line); border-radius:8px; background:var(--bg); overflow-wrap:anywhere; }
+.rm-inspector h3 { margin-bottom:8px; }
+.rm-inspector p { margin:7px 0; white-space:pre-wrap; }
+.rm-inspector .actions { margin:10px 0; }
+.rm-inspector button { white-space:normal; }
+.rm-legend { display:flex; flex-wrap:wrap; gap:9px 15px; font-size:12px; color:var(--muted); margin:12px 0; }
+.rm-legend span { display:inline-flex; align-items:center; gap:6px; }
+.rm-legend i { width:22px; height:3px; border-radius:2px; display:inline-block; }
+.rm-list { max-height:320px; overflow:auto; margin-top:12px; }
+.rm-list button { display:block; text-align:left; width:100%; white-space:normal; margin:4px 0; overflow-wrap:anywhere; }
+.rm-summary { margin:8px 0; color:var(--muted); }
+.rm-shortcut { margin:0 0 12px; }
+@media(max-width:1050px){.rm-layout{grid-template-columns:1fr;}}
+@media(max-width:650px){#rmSvg{height:440px;min-height:300px;}.rm-toolbar label{flex:1 1 100%;}.rm-toolbar .inline{flex:1 1 45%;}}
+@media print{.rm-toolbar,.rm-controls,.rm-inspector,.rm-list,.rm-shortcut{display:none!important;}.rm-layout{display:block;}#rmSvg{height:550px;}}
