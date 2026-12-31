@@ -139,3 +139,7 @@ The actual and preview loadouts include negligible mass at 0.1 kg per carried un
 
 ## Combat loadout (2.3)
 See [Combat loadout](../shared/COMBAT_LOADOUT.md) for modified item statistics, quick readiness, worn armour and saved loadouts.
+
+## Edit equipment without leaving the dossier (v2.3.1)
+
+Use **Edit equipment** on a combat card or expand an item in Resources & equipment. The same Resource Command Stats & effects form opens inside the dossier, including attachments, weapon readiness, ammunition, condition, mass, activation, worn quantities and reference text. **Edit record** changes name, category, quantity, TL, availability, location and notes. Owner, reward status, financial values, purchases, sales and transfers remain in Resource Command. Changes are written to the existing resource account, not a second inventory; the dossier recalculates on close. Cancel discards edits. A stale save or storage failure leaves the form open; copy any unsaved input, close and reopen before retrying. Use the same HTTP(S) origin (e.g. localhost or GitHub Pages); direct file opening is not supported by the embedded editor. Close/reload any separate Resource Command tabs before editing.

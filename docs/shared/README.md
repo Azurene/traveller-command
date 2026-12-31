@@ -54,3 +54,7 @@ See [PHYSICAL_CONDITION.md](PHYSICAL_CONDITION.md) for worn/carried equipment, f
 
 ## Combat loadout (2.3)
 See [Combat loadout](COMBAT_LOADOUT.md).
+
+## Dossier equipment editing (v2.3.1)
+
+The dossier hosts Resource Command's existing forms in a same-origin iframe; private item and account IDs are passed by postMessage, not in the request URL. The resource validator, selected-record guard and shared storage stale-write protection are applied before acknowledging a save. The editor is intentionally limited to existing equipment. Run `node docs/shared/dossier-equipment-tests.js` from the repository root; it is also included in the existing equipment test suite.

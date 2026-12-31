@@ -56,11 +56,16 @@
           class="primary" type="submit" id="dialogSubmit">Save</button></div>
     </form>
   </dialog>
+  <dialog id="dossierEquipmentDialog" aria-labelledby="dossierEquipmentTitle">
+    <div class="dialog-head"><div><div class="eyebrow">SHARED INVENTORY</div><h2 id="dossierEquipmentTitle">Edit equipment</h2></div><button type="button" class="close" id="dossierEquipmentClose" aria-label="Close equipment editor">×</button></div>
+    <p id="dossierEquipmentStatus" role="status" aria-live="polite"></p>
+    <iframe id="dossierEquipmentFrame" title="Resource Command equipment editor" hidden></iframe>
+  </dialog>
   <script src="seed.js"></script>
   <script src="character-transfer.js"></script>
   <script src="connections.js"></script>
   <script src="relationship-map.js"></script>
-  <script src="../shared/campaign-core.js"></script><script src="../shared/campaign-views.js"></script><script src="../shared/combat-loadout.js"></script><script src="../shared/equipment-effects.js"></script><script src="../shared/physical-condition.js"></script><script src="app.js"></script>
+  <script src="../shared/campaign-core.js"></script><script src="../shared/campaign-views.js"></script><script src="../shared/combat-loadout.js"></script><script src="../shared/equipment-effects.js"></script><script src="../shared/physical-condition.js"></script><script src="app.js"></script><script src="dossier-equipment.js"></script>
 </body>
 
 </html>

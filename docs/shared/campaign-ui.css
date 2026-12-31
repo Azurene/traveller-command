@@ -10,3 +10,15 @@
 /* Combat loadout */
 .combat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin:12px 0 20px}.combat-card{border:1px solid var(--line);background:var(--bg);padding:14px;border-radius:8px;min-width:0;overflow-wrap:anywhere}.combat-card .core-metrics{grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:6px}.combat-card .core-metrics strong{font-size:16px;overflow-wrap:anywhere}.combat-card label,.combat-card details{margin:10px 0}.combat-card summary,.inv-attachment summary{cursor:pointer;color:var(--accent)}#combatLoadout .actions{margin:12px 0}#combatPreset{width:auto;max-width:100%}#combatNotice{color:var(--accent);white-space:pre-wrap}.combat-ammo{display:grid;gap:8px}
 @media print{.combat-card{background:white!important;color:black!important}.combat-card label,#combatLoadout .actions{display:none!important}}
+
+/* Dossier equipment editor: the owning app's form is embedded, not duplicated. */
+.dossier-edit-actions { margin: 10px 0; }
+#dossierEquipmentDialog { width:min(1000px,calc(100% - 24px)); max-height:96vh; padding:14px; overflow:auto; }
+#dossierEquipmentDialog .dialog-head { margin-bottom:8px; }
+#dossierEquipmentFrame { display:block; width:100%; height:min(78vh,850px); border:0; border-radius:8px; background:var(--panel); }
+body.dossier-editor-only .shell,body.dossier-editor-only .suite-nav,body.dossier-editor-only .core-appbar { display:none!important; }
+body.dossier-editor-only #invDialog,body.dossier-editor-only #itemDialog { width:100%; max-width:none; height:100%; max-height:100%; margin:0; border:0; border-radius:0; box-shadow:none; padding:16px; }
+body.dossier-editor-only dialog::backdrop { background:var(--panel); backdrop-filter:none; }
+body.dossier-editor-only .dialog-actions { position:sticky; bottom:0; background:var(--panel); padding:12px 0 4px; border-top:1px solid var(--line); }
+body.dossier-editor-only .dialog-head { flex-wrap:wrap; }
+@media(max-width:650px) { #dossierEquipmentDialog { padding:8px; } #dossierEquipmentFrame { height:75vh; } body.dossier-editor-only dialog { padding:10px; } }
