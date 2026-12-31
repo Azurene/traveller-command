@@ -149,7 +149,9 @@ function normalize(s) {
 
   validateCountdowns(clock.countdowns);
 
+  const clockIds = new Set();
   for (const entry of clock.history) {
+    if (entry?.id !== undefined) { requireThat(isText(entry.id) && entry.id.trim() && !clockIds.has(entry.id), 'Invalid or duplicate clock event ID.'); clockIds.add(entry.id); }
 
     requireThat(
       isObject(entry) &&

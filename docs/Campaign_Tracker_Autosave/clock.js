@@ -63,6 +63,7 @@ function advanceCampaignTime(seconds, reason) {
     'Time advanced';
 
   const entry = {
+    id: globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),
     type: 'advance',
     seconds,
     reason,

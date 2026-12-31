@@ -47,3 +47,7 @@ Run `node docs/shared/core-tests.js` from the repository root. The core tests us
 ## Equipment effects (v2.1)
 
 See [Equipment effects setup and rules](EQUIPMENT_EFFECTS.md). Resource Command owns all effect configuration; derived statistics are not persisted as character data.
+
+## Physical condition (2.2)
+
+See [PHYSICAL_CONDITION.md](PHYSICAL_CONDITION.md) for worn/carried equipment, fatigue, gravity, clock allocation and condition penalties. The existing equipment test command includes the new regression tests.

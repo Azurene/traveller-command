@@ -104,3 +104,7 @@ This application now uses the suite-wide storage adapter. Existing application J
 ## Equipment effects (v2.1)
 
 See [Equipment effects setup and rules](../shared/EQUIPMENT_EFFECTS.md). Existing records remain inactive until explicitly configured. The unified backup includes the new Resource Command metadata.
+
+## Worn equipment and carrying mass (2.2)
+
+Stats & effects now records actual worn armour quantity, powered support and a descriptive carrying container. Character Command reads the same inventory to calculate actual and hypothetical load. See [Physical condition guide](../shared/PHYSICAL_CONDITION.md).

@@ -18,3 +18,5 @@ const legacy={id:'legacy',item:'legacy',qty:1,status:'Confirmed',availability:'C
 assert.throws(()=>E.validate({...E.blank(),effects:[fx('expert','Admin',4)]}));assert.throws(()=>E.validate({...E.blank(),effects:[fx('task','Admin',1)]}));assert.throws(()=>E.validate({...E.blank(),activation:'Active'},true));
 assert.deepEqual(JSON.parse(JSON.stringify(expert)).inventory.mechanics,expert.inventory.mechanics);
 console.log('Equipment effects tests passed: non-stacking, activation, protection, mass, Expert bandwidth and eligibility, conditional checks, validation and legacy records.');
+// Run the v2.2 rules regression suite as part of the existing npm test:equipment command.
+require('./physical-condition-tests.js');
