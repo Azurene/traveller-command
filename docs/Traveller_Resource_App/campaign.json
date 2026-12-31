@@ -17,5 +17,7 @@
     }
   ],
   "transactions": [],
-  "equipment": []
+  "equipment": [],
+  "catalogue": [],
+  "inventoryIgnored": []
 }
