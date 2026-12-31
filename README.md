@@ -1,1 +1,21 @@
 # traveller-command
+
+Traveller campaign management suite. See [application documentation](docs/README.md).
+
+## Local development
+
+Requires Node.js 22 or newer; no external npm packages, Python or VS Code extensions are required. From the repository root:
+
+```sh
+npm start
+```
+
+Open the printed address (default `http://localhost:3000/`). Press Ctrl+C to stop. Only `docs/` is served, on the loopback interface. Use the same browser profile, hostname and port as before to retain saved campaign data. Back up through the launcher before changing origins.
+
+```sh
+npm run dev       # restart when the server code changes; refresh the browser manually
+npm test          # shared core, equipment, transfers, Lifepath and HTTP server tests
+PORT=8000 npm start  # optional alternate port (macOS/Linux)
+```
+
+You can also run `node server.cjs` directly. `HOST` can be `127.0.0.1` (default), `::1` or `localhost`. The server is for private development only; do not store private backups inside `docs/`. The static site is still deployed from `docs/` on GitHub Pages, without Node or npm on the hosting service.

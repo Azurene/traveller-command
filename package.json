@@ -1,14 +1,19 @@
 {
   "name": "traveller",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "version": "2.1.0",
+  "description": "Traveller campaign management suite",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "http-server docs -a 127.0.0.1 -p 3000 -c-1"
+    "test": "npm run test:core && npm run test:equipment && npm run test:transfer && npm run test:lifepath && npm run test:server",
+    "start": "node server.cjs",
+    "dev": "node --watch server.cjs",
+    "test:core": "node docs/shared/core-tests.js",
+    "test:equipment": "node docs/shared/equipment-effects-tests.js",
+    "test:transfer": "node docs/transfer-tests.js",
+    "test:lifepath": "node docs/Traveller_Lifepath/tests.js",
+    "test:server": "node --test server.test.cjs"
   },
   "repository": {
     "type": "git",
@@ -21,7 +26,8 @@
     "url": "https://github.com/Azurene/traveller-command/issues"
   },
   "homepage": "https://github.com/Azurene/traveller-command#readme",
-  "devDependencies": {
-    "http-server": "^14.1.1"
+  "private": true,
+  "engines": {
+    "node": ">=22"
   }
 }

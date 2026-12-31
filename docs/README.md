@@ -1,6 +1,6 @@
 # Traveller Campaign Toolkit
 
-One static repository containing five independent Traveller applications. The root `index.html` is the launcher. No build step, server-side code, account system, API keys or external libraries are required.
+One static repository containing five Traveller applications with a shared campaign core. The `docs/index.html` file is the launcher. No build step, production server-side code, account system, API keys or external libraries are required.
 
 This repository edition deliberately starts with empty personal records and generic templates. It retains GU, TL10, the Connected Suite character transfer format, and the original localStorage keys. The private campaign starter data is delivered in a **separate ZIP**. Do not commit that ZIP or your own backups to this repository.
 
@@ -18,9 +18,9 @@ The Campaign Tracker is the previously packaged Autosave Edition. The separately
 
 ## Publish to GitHub Pages
 
-1. Extract the repository ZIP. Open the `traveller-campaign` folder and upload its **contents** (not an extra enclosing folder) into your GitHub repository's root. Keep all application directories intact. Ensure `.nojekyll` and `.gitignore` are included; your file manager may hide dotfiles.
+1. Keep the repository layout intact: `docs/` contains the launcher and all five applications. Keep `docs/.nojekyll` and the repository-root `.gitignore`; your file manager may hide dotfiles.
 2. Review the source and your rights to redistribute the game-rule data before making the repository or site public. No rulebook PDF or private character sheets are included. This is an unofficial utility, not an official Traveller product. No redistribution license for third-party material is granted by this package.
-3. Commit to `main`. In the repository's Settings > Pages, choose **Deploy from a branch**, then `main` and `/ (root)`. Save. GitHub will publish a URL such as `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/`.
+3. Commit to `main`. In the repository's Settings > Pages, choose **Deploy from a branch**, then `main` and `/docs`. Save. GitHub will publish a URL such as `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/`.
 4. Open the root URL to use the launcher. Share the direct `Traveller_Lifepath/` URL with players if desired. The other applications are still reachable by URL: the launcher labels are not access controls.
 
 Alternatively, from inside the extracted folder, with Git installed and an empty remote repository created:
@@ -36,13 +36,13 @@ git push -u origin main
 
 ## Run locally
 
-Open the root `index.html` in a browser. For more predictable storage behavior, serve the entire repository from a local HTTP server:
+From the repository root (the directory containing `package.json`), with Node.js 22 or newer:
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1
+npm start
 ```
 
-Visit `http://127.0.0.1:8000/`. Keep using the same origin and browser profile. Local file and HTTP storage are separate.
+No npm install is required. Open the printed address, normally `http://localhost:3000/`. The built-in Node server serves `docs/` only, binds to loopback and disables caching. Refresh the browser after editing application files; stop the server with Ctrl+C. Use `PORT=8000 npm start` on macOS/Linux to choose another port, or `node server.cjs` to start without npm. Keep the same origin and browser profile to retain your data; use the unified backup to move between origins. The shared restore workflow requires HTTP(S), not `file://`.
 
 ## Migrate existing campaign data
 
@@ -82,11 +82,10 @@ The apps do not automatically synchronize subsequent changes. Free-text equipmen
 With Node.js installed, from the repository root:
 
 ```sh
-node transfer-tests.js
-node Traveller_Lifepath/tests.js
+npm test
 ```
 
-All applications retain their own source and JSON formats. The root launcher uses relative links so project Pages subpaths work without configuration.
+All applications retain their own source and JSON formats. The launcher uses relative links so project Pages subpaths work without configuration. Publish the `docs/` folder from `main`; the development server is not part of the published site.
 
 
 ## Traveller Command 2.0 — shared campaign core

@@ -27,3 +27,9 @@ Validation: all JavaScript passed syntax checks; the existing transfer and Lifep
 - Character dossiers and party characteristic matrix derive effective scores; quick checks show equipment-assisted skill and characteristic DMs and opt-in conditional modifiers.
 - Added armour/radiation, weapon and carried-load reference panels; no automatic combat resolution or permanent skill changes.
 - Backward-compatible resource metadata; existing shared storage and unified backups retained. See `shared/EQUIPMENT_EFFECTS.md`.
+
+## 2.1 — Dependency-free local development
+
+- Replaced `http-server` with a loopback-only Node HTTP server outside `docs/`; retained `npm start` and port 3000 by default.
+- Added configurable local port, cache-free static serving, `npm run dev`, and an aggregate `npm test` command including HTTP tests.
+- Removed external npm dependencies and fixed host-specific backup validation guidance. No campaign schemas, storage keys or game mechanics changed.
