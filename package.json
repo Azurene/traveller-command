@@ -8,7 +8,7 @@
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "http-server docs -a 127.0.0.1 -p 8000 -c-1"
+    "start": "http-server docs -a 127.0.0.1 -p 3000 -c-1"
   },
   "repository": {
     "type": "git",
