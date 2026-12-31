@@ -8,26 +8,41 @@ const Connections = (() => {
   const norm = s => s.trim().toLowerCase();
   const check = (ok,msg) => { if(!ok) throw Error(msg); };
   const score = v => v===null || (Number.isInteger(v)&&v>=0&&v<=5);
+  const npcFields=['name','occupation','affiliation','location','status','contact','gmNotes','sourceId'];
   function migrate(d){
+    d.npcDirectory ??= [];
+    check(Array.isArray(d.npcDirectory),'Invalid shared NPC directory.');
+    const npcIds=new Set(), sourceIds=new Set();
+    for(const n of d.npcDirectory){
+      check(n&&typeof n==='object'&&!Array.isArray(n),'Invalid shared NPC.');
+      check(typeof n.id==='string'&&n.id.trim()&&!npcIds.has(n.id),'Invalid or duplicate NPC ID.'); npcIds.add(n.id);
+      check(npcFields.every(k=>typeof n[k]==='string')&&n.name.trim()&&n.status.trim(),'Invalid shared NPC fields.');
+      if(n.sourceId){check(!sourceIds.has(n.sourceId),'Duplicate Foundry NPC ID.');sourceIds.add(n.sourceId);}
+    }
     const ids=new Set(), relIds=new Set();
     for(const c of d.characters){
       c.dossierId ??= uid();
       check(typeof c.dossierId==='string'&&c.dossierId.trim()&&!ids.has(c.dossierId),'Invalid or duplicate dossier ID.'); ids.add(c.dossierId);
       c.connections ??= [];
       check(Array.isArray(c.connections),'Invalid connections for '+c.name);
+      const linkedNpcs=new Set();
       for(const r of c.connections){
         check(r&&typeof r==='object'&&!Array.isArray(r),'Invalid connection.');
         check(typeof r.id==='string'&&r.id.trim()&&!relIds.has(r.id),'Invalid or duplicate connection ID.'); relIds.add(r.id);
         check(textFields.every(k=>typeof r[k]==='string')&&r.name.trim()&&r.type.trim()&&statuses.includes(r.status)&&['Career','Campaign'].includes(r.origin),'Invalid connection fields.');
         check(typeof r.known==='boolean'&&typeof r.archived==='boolean'&&score(r.trust)&&score(r.loyalty),'Invalid connection settings.');
         check(r.targetId!==c.dossierId,'A connection cannot link to its own dossier.');
+        r.npcId ??= '';
+        check(typeof r.npcId==='string'&&(!r.npcId||npcIds.has(r.npcId)),'Connection points to a missing shared NPC.');
+        check(!(r.npcId&&r.targetId),'A connection cannot link to both an NPC and a Traveller.');
+        if(r.npcId){check(!linkedNpcs.has(r.npcId),'Duplicate relationship to a shared NPC for '+c.name);linkedNpcs.add(r.npcId);}
         check(Array.isArray(r.history)&&r.history.every(h=>h&&['session','date','action','detail'].every(k=>typeof h[k]==='string')),'Invalid connection history.');
       }
     }
     for(const c of d.characters) for(const r of c.connections) check(!r.targetId||ids.has(r.targetId),'Connection points to a missing dossier.');
     return d;
   }
-  function blank(){return {id:uid(),name:'',type:'Contact',status:'Active',origin:'Campaign',established:'',establishedDate:'',occupation:'',affiliation:'',location:'',favors:'',knownNotes:'',gmNotes:'',targetId:'',importKey:'',known:false,archived:false,trust:null,loyalty:null,history:[]};}
+  function blank(){return {id:uid(),name:'',type:'Contact',status:'Active',origin:'Campaign',established:'',establishedDate:'',occupation:'',affiliation:'',location:'',favors:'',knownNotes:'',gmNotes:'',targetId:'',npcId:'',importKey:'',known:false,archived:false,trust:null,loyalty:null,history:[]};}
   function event(session,action,detail){return {session,date:new Date().toISOString(),action,detail};}
   function importCareer(target,source,session){
     target.connections ??= [];
@@ -35,32 +50,40 @@ const Connections = (() => {
     for(const item of source.connections){
       const name=item.name.trim()||'Unnamed connection', type=item.type.trim();
       const key=JSON.stringify([norm(item.name),norm(type),norm(item.note||'')]);
-      if(target.connections.some(r=>r.importKey===key || (norm(r.name)===norm(name)&&norm(r.type)===norm(type))))continue;
+      if(target.connections.some(r=>r.importKey===key || (norm(r.name)===norm(name)&&(r.npcId||norm(r.type)===norm(type)))))continue;
       const r={...blank(),name,type,origin:'Career',established:'Character creation',known:true,knownNotes:item.note||'',importKey:key};
       r.history.push(event(session,'Career connection imported','Imported from Lifepath.'));target.connections.push(r);added++;
     }
     return added;
   }
   const find = id => state.characters.find(c=>c.dossierId===id);
-  const nameOf = r => find(r.targetId)?.name || r.name;
+  const npcList = () => state.npcDirectory ??= [];
+  const findNpc = id => npcList().find(n=>n.id===id);
+  const nameOf = r => find(r.targetId)?.name || findNpc(r.npcId)?.name || r.name;
+  const npcAction = (a,label,n,cls='small-btn') => btn('conn-npc-'+a,label,n?`data-npc="${esc(n.id)}"`:'',cls);
+  const npcLabel = n => n.name + (n.affiliation?' · '+n.affiliation:'') + ' ['+n.id.slice(-8)+']';
+  const npcOption = (n,sel) => `<option value="${esc(n.id)}" ${n.id===sel?'selected':''}>${esc(npcLabel(n))}</option>`;
+  const npcRows = n => all().filter(x=>x.r.npcId===n.id);
+  const duplicateNpc = (c,id,except) => c.connections.some(r=>r!==except&&r.npcId===id);
+  const sameUnlinked = (c,n,except) => c.connections.some(r=>r!==except&&!r.npcId&&!r.targetId&&norm(r.name)===norm(n.name));
   const all = () => state.characters.flatMap(c=>(c.connections||[]).map(r=>({c,r})));
   const tone = r => ['Enemy','Rival'].includes(r.type)?'bad':['Ally','Contact'].includes(r.type)?'good':'warn';
   const attr = (c,r) => `data-owner="${esc(c.dossierId)}"${r?` data-rel="${esc(r.id)}"`:''}`;
   const action = (a,label,c,r,cls='small-btn') => btn('conn-'+a,label,attr(c,r),cls);
   const detail = (label,value) => value?`<div><span class="muted">${label}: </span>${esc(value)}</div>`:'';
   function card(c,r,incoming=false,showOwner=false){
-    const target=find(r.targetId);
+    const target=find(r.targetId), npc=findNpc(r.npcId);
     return `<article class="connection-card${r.archived?' archived':''}"><div class="panel-head"><div><h3>${esc(incoming?c.name:nameOf(r))}</h3><p>${incoming?'Incoming · '+esc(c.name)+' → '+esc(nameOf(r)):'Outgoing · '+esc(c.name)+' → '+esc(nameOf(r))}</p></div><span class="pill ${tone(r)}">${esc(r.type)}</span></div>
-      <div class="connection-tags"><span class="pill">${esc(r.status)}</span><span class="pill">${esc(r.origin)}</span><span class="pill ${r.known?'good':'warn'}">${r.known?'Known to owner':'GM only'}</span>${r.archived?'<span class="pill">Archived</span>':''}</div>
-      <div class="connection-details">${detail('Established', [r.established,r.establishedDate].filter(Boolean).join(' · '))}${detail('Occupation',r.occupation)}${detail('Affiliation',r.affiliation)}${detail('Location',r.location)}${detail('Favors / obligations',r.favors)}${detail('Trust',r.trust===null?'':r.trust+'/5')}${detail('Loyalty',r.loyalty===null?'':r.loyalty+'/5')}${detail('Known information',r.knownNotes)}${r.gmNotes?`<div class="connection-secret"><strong>Referee notes</strong><div>${esc(r.gmNotes)}</div></div>`:''}</div>
+      <div class="connection-tags"><span class="pill">${esc(r.status)}</span><span class="pill">${esc(r.origin)}</span><span class="pill ${r.known?'good':'warn'}">${r.known?'Known to owner':'GM only'}</span>${r.archived?'<span class="pill">Archived</span>':''}${npc?'<span class="pill good">Shared NPC</span>':''}</div>
+      <div class="connection-details">${detail('Established', [r.established,r.establishedDate].filter(Boolean).join(' · '))}${npc?`${detail('Shared NPC occupation',npc.occupation)}${detail('Shared NPC affiliation',npc.affiliation)}${detail('Shared NPC location',npc.location)}${detail('Shared NPC status',npc.status)}${detail('Contact details',npc.contact)}${r.name!==npc.name?detail('Recorded / known name',r.name):''}${detail('Relationship-specific occupation',r.occupation)}${detail('Relationship-specific affiliation',r.affiliation)}${detail('Relationship-specific location',r.location)}`:`${detail('Occupation',r.occupation)}${detail('Affiliation',r.affiliation)}${detail('Location',r.location)}`}${detail('Favors / obligations',r.favors)}${detail('Trust',r.trust===null?'':r.trust+'/5')}${detail('Loyalty',r.loyalty===null?'':r.loyalty+'/5')}${detail('Known information',r.knownNotes)}${r.gmNotes?`<div class="connection-secret"><strong>Referee notes</strong><div>${esc(r.gmNotes)}</div></div>`:''}</div>
       <details><summary>Relationship history (${r.history.length})</summary>${r.history.slice().reverse().map(h=>`<div class="connection-event"><strong>${esc(h.action)}</strong> · ${esc(h.session)}<p>${esc(h.detail)}</p></div>`).join('')||'<p>No interactions recorded.</p>'}</details>
-      <div class="actions connection-actions">${action('edit','Edit',c,r)}${action('log','Log interaction',c,r)}${action('archive',r.archived?'Restore':'Archive',c,r)}${incoming||showOwner?action('open','Open owner dossier',c):''}${!incoming&&target?action('open','Open linked dossier',target):''}</div></article>`;
+      <div class="actions connection-actions">${action('edit','Edit',c,r)}${action('log','Log interaction',c,r)}${action('archive',r.archived?'Restore':'Archive',c,r)}${incoming||showOwner?action('open','Open owner dossier',c):''}${!incoming&&target?action('open','Open linked dossier',target):''}${npc?npcAction('view','View shared NPC',npc):!r.targetId?action('promote','Create shared NPC from this',c,r):''}</div></article>`;
   }
   function network(c,rows){
     const active=rows.filter(x=>!x.r.archived);
     if(!active.length)return '';
     // A hub-and-spoke map, laid out as accessible buttons instead of a dense canvas.
-    return `<div class="connection-map"><div class="connection-hub">${esc(c.name)}<small>Selected Traveller</small></div><div class="connection-spokes">${active.map(({c:owner,r})=>{const incoming=owner!==c;const target=incoming?owner:find(r.targetId);return `<div class="connection-spoke"><span aria-hidden="true">${incoming?'←':'→'}</span>${target?action('open',esc(target.name),target):`<span class="connection-node">${esc(nameOf(r))}</span>`}<small>${esc(r.type)} · ${incoming?'Incoming':'Outgoing'}</small></div>`;}).join('')}</div></div>`;
+    return `<div class="connection-map"><div class="connection-hub">${esc(c.name)}<small>Selected Traveller</small></div><div class="connection-spokes">${active.map(({c:owner,r})=>{const incoming=owner!==c;const target=incoming?owner:find(r.targetId);return `<div class="connection-spoke"><span aria-hidden="true">${incoming?'←':'→'}</span>${target?action('open',esc(target.name),target):findNpc(r.npcId)?npcAction('view',esc(nameOf(r)),findNpc(r.npcId)):`<span class="connection-node">${esc(nameOf(r))}</span>`}<small>${esc(r.type)} · ${incoming?'Incoming':'Outgoing'}</small></div>`;}).join('')}</div></div>`;
   }
   function dossier(c){
     const rows=all().filter(x=>x.c===c||x.r.targetId===c.dossierId);
@@ -70,21 +93,29 @@ const Connections = (() => {
   let search='', filter='All', visibility='All', ownerFilter='', archived=false;
   function directory(){
     const rows=all(), typesHere=[...new Set([...types,...rows.map(x=>x.r.type)])];
-    const matches=rows.filter(({c,r})=>(archived||!r.archived)&&(!ownerFilter||ownerFilter===c.dossierId||ownerFilter===r.targetId)&&(filter==='All'||filter===r.type)&&(visibility==='All'||r.known===(visibility==='Known'))&&[c.name,nameOf(r),r.type,r.affiliation,r.location,r.occupation].join(' ').toLowerCase().includes(search.toLowerCase()));
-    return heading('Connections directory','Search relationships across the party. Directional records; matching NPC names are not automatically merged.')+`<div class="metrics">${metric('Active connections',rows.filter(x=>!x.r.archived).length,'Outgoing records')}${metric('Allies / contacts',rows.filter(x=>!x.r.archived&&['Ally','Contact'].includes(x.r.type)).length,'Positive connections')}${metric('Rivals / enemies',rows.filter(x=>!x.r.archived&&['Rival','Enemy'].includes(x.r.type)).length,'Potential complications')}${metric('GM only',rows.filter(x=>!x.r.archived&&!x.r.known).length,'Not known to owner')}</div><section class="panel"><div class="filters"><label>Search<input id="connSearch" value="${esc(search)}" placeholder="NPC, Traveller, faction, location"></label><label>Relationship<select id="connType">${opts(['All',...typesHere],filter)}</select></label><label>Traveller<select id="connOwner"><option value="">All Travellers</option>${state.characters.map(c=>`<option value="${esc(c.dossierId)}" ${ownerFilter===c.dossierId?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label><label>Visibility<select id="connVisibility">${opts(['All','Known','GM only'],visibility)}</select></label><label class="inline"><input type="checkbox" id="connArchived" ${archived?'checked':''}> Include archived</label></div><div class="actions">${state.characters.map(c=>action('add','+ '+esc(c.name),c)).join('')}</div></section><div class="connection-grid">${matches.map(x=>card(x.c,x.r,false,true)).join('')||'<p class="empty">No matching connections.</p>'}</div>`;
+    const matches=rows.filter(({c,r})=>(archived||!r.archived)&&(!ownerFilter||ownerFilter===c.dossierId||ownerFilter===r.targetId)&&(filter==='All'||filter===r.type)&&(visibility==='All'||r.known===(visibility==='Known'))&&[c.name,nameOf(r),r.name,r.type,r.affiliation,r.location,r.occupation,findNpc(r.npcId)?.affiliation,findNpc(r.npcId)?.location,findNpc(r.npcId)?.occupation].join(' ').toLowerCase().includes(search.toLowerCase()));
+    return heading('Connections directory','Manage shared NPC identities and independent Traveller relationships. Existing unlinked names are not automatically merged.')+`<div class="metrics">${metric('Active connections',rows.filter(x=>!x.r.archived).length,'Outgoing records')}${metric('Allies / contacts',rows.filter(x=>!x.r.archived&&['Ally','Contact'].includes(x.r.type)).length,'Positive connections')}${metric('Rivals / enemies',rows.filter(x=>!x.r.archived&&['Rival','Enemy'].includes(x.r.type)).length,'Potential complications')}${metric('GM only',rows.filter(x=>!x.r.archived&&!x.r.known).length,'Not known to owner')}</div><section class="panel"><div class="filters"><label>Search<input id="connSearch" value="${esc(search)}" placeholder="NPC, Traveller, faction, location"></label><label>Relationship<select id="connType">${opts(['All',...typesHere],filter)}</select></label><label>Traveller<select id="connOwner"><option value="">All Travellers</option>${state.characters.map(c=>`<option value="${esc(c.dossierId)}" ${ownerFilter===c.dossierId?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label><label>Visibility<select id="connVisibility">${opts(['All','Known','GM only'],visibility)}</select></label><label class="inline"><input type="checkbox" id="connArchived" ${archived?'checked':''}> Include archived</label></div><div class="actions">${state.characters.map(c=>action('add','+ '+esc(c.name),c)).join('')}</div></section>${sharedDirectory()}<h3 class="npc-results-heading">Individual relationships</h3><div class="connection-grid">${matches.map(x=>card(x.c,x.r,false,true)).join('')||'<p class="empty">No matching connections.</p>'}</div>`;
   }
   const input=(k,label,v)=>`<label>${label}<input name="${k}" value="${esc(v)}" maxlength="300"></label>`;
   const area=(k,label,v)=>`<label class="full">${label}<textarea name="${k}" rows="3" maxlength="20000">${esc(v)}</textarea></label>`;
   function editor(c,r){
     const old=r||{...blank(),established:state.session};
     const rating=(k,label)=>`<label>${label} (optional)<select name="${k}"><option value="">Not rated</option>${opts(['0','1','2','3','4','5'],old[k]===null?'':String(old[k]))}</select></label>`;
-    openModal(c.name+' · '+(r?'Edit connection':'Add connection'),`<p>Record one directional relationship. Link a Traveller or enter an NPC / organisation name. Private by default.</p><div class="form-grid"><label class="full">Link existing Traveller (optional)<select name="targetId"><option value="">Unlinked NPC / organisation</option>${state.characters.filter(x=>x!==c).map(x=>`<option value="${esc(x.dossierId)}" ${x.dossierId===old.targetId?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>${input('name','Connection name (if unlinked)',old.name)}<label>Relationship type<input name="type" list="connectionTypes" required maxlength="100" value="${esc(old.type)}"><datalist id="connectionTypes">${types.map(t=>`<option value="${t}">`).join('')}</datalist></label><label>Status<select name="status">${opts(statuses,old.status)}</select></label><label>Origin<select name="origin">${opts(['Career','Campaign'],old.origin)}</select></label>${input('established','Established session',old.established)}${input('establishedDate','In-universe date',old.establishedDate)}${input('occupation','Occupation',old.occupation)}${input('affiliation','Affiliation',old.affiliation)}${input('location','Last known location',old.location)}${rating('trust','Trust')}${rating('loyalty','Loyalty')}${area('favors','Favors / obligations',old.favors)}${area('knownNotes','Information known to Traveller',old.knownNotes)}${area('gmNotes','Referee-only notes',old.gmNotes)}<label class="full inline"><input type="checkbox" name="known" ${old.known?'checked':''}> Relationship is known to this Traveller (eligible for known-connections export)</label>${input('changeReason','Reason for change (optional)','')}</div>`,f=>{
+    openModal(c.name+' · '+(r?'Edit connection':'Add connection'),`<p>Record one directional relationship. Select a shared NPC or another Traveller, or enter an unlinked name. Private by default.</p><div class="form-grid"><label class="full">Link existing Traveller (optional)<select name="targetId"><option value="">Unlinked NPC / organisation</option>${state.characters.filter(x=>x!==c).map(x=>`<option value="${esc(x.dossierId)}" ${x.dossierId===old.targetId?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><label class="full">Shared NPC (optional)<select name="npcId"><option value="">No shared NPC</option>${npcList().map(n=>npcOption(n,old.npcId)).join('')}</select></label>${input('name','Recorded / known name (required if unlinked)',old.name)}<label>Relationship type<input name="type" list="connectionTypes" required maxlength="100" value="${esc(old.type)}"><datalist id="connectionTypes">${types.map(t=>`<option value="${t}">`).join('')}</datalist></label><label>Status<select name="status">${opts(statuses,old.status)}</select></label><label>Origin<select name="origin">${opts(['Career','Campaign'],old.origin)}</select></label>${input('established','Established session',old.established)}${input('establishedDate','In-universe date',old.establishedDate)}${input('occupation','Relationship-specific occupation',old.occupation)}${input('affiliation','Relationship-specific affiliation',old.affiliation)}${input('location','Relationship-specific location',old.location)}${rating('trust','Trust')}${rating('loyalty','Loyalty')}${area('favors','Favors / obligations',old.favors)}${area('knownNotes','Information known to Traveller',old.knownNotes)}${area('gmNotes','Referee-only notes',old.gmNotes)}<label class="full inline"><input type="checkbox" name="known" ${old.known?'checked':''}> Relationship is known to this Traveller (eligible for known-connections export)</label>${input('changeReason','Reason for change (optional)','')}</div>`,f=>{
       const next={...old};for(const k of textFields.filter(k=>k!=='importKey'))next[k]=String(f.get(k)||'').trim();
+      next.npcId=String(f.get('npcId')||'');
+      if(next.npcId){
+        const n=findNpc(next.npcId);if(!n)throw Error('Choose a valid shared NPC.');
+        if(next.targetId)throw Error('Choose either a shared NPC or a linked Traveller, not both.');
+        if(duplicateNpc(c,n.id,r))throw Error('This Traveller already has a relationship to this NPC (including archived). Edit or restore it instead.');
+        if(sameUnlinked(c,n,r)&&!(r&&!r.targetId&&!r.npcId&&norm(r.name)===norm(n.name)))throw Error('A matching unlinked relationship already exists. Edit that record to link it instead.');
+        if(!next.name)next.name=n.name;
+      }
       if(next.targetId){const target=find(next.targetId);if(!target||target===c)throw Error('Choose another Traveller.');next.name=target.name;}
       if(!next.name||!next.type)throw Error('Name and relationship type are required.');
       next.known=f.has('known');for(const k of ['trust','loyalty'])next[k]=f.get(k)===''?null:Number(f.get(k));
       if(!score(next.trust)||!score(next.loyalty))throw Error('Invalid rating.');
-      const changes=r?textFields.concat(['known','trust','loyalty']).filter(k=>next[k]!==old[k]).map(k=>`${k}: ${old[k]??'not rated'} → ${next[k]??'not rated'}`).join('\n'):'Created '+next.type+' connection to '+next.name;
+      const changes=r?textFields.concat(['npcId','known','trust','loyalty']).filter(k=>next[k]!==old[k]).map(k=>`${k}: ${old[k]??'not rated'} → ${next[k]??'not rated'}`).join('\n'):'Created '+next.type+' connection to '+next.name;
       next.history=[...old.history,event(state.session,r?'Connection edited':'Connection added',[changes||'No field changes',String(f.get('changeReason')||'').trim()].filter(Boolean).join('\n'))];
       if(r)c.connections[c.connections.indexOf(r)]=next;else c.connections.push(next);
       commit(c,r?'Connection edited':'Connection added',next.name+' · '+next.type);
@@ -93,12 +124,83 @@ const Connections = (() => {
   function interaction(c,r){openModal(c.name+' · Log interaction',`<div class="form-grid">${area('interaction','What happened?', '')}</div>`,f=>{const detail=String(f.get('interaction')||'').trim();if(!detail)throw Error('Enter interaction details.');r.history.push(event(state.session,'Interaction',detail));commit(c,'Connection interaction',nameOf(r)+' · Interaction recorded.');},'Record interaction');}
   function exportKnown(c){
     const lines=[`# ${c.name} — Known connections`,'','For this Traveller. Review before sharing.',''];
-    for(const r of c.connections.filter(r=>r.known&&!r.archived)){lines.push(`## ${nameOf(r)}`,`- Relationship: ${r.type}`,`- Status: ${r.status}`,r.knownNotes||'','');}
+    for(const r of c.connections.filter(r=>r.known&&!r.archived)){lines.push(`## ${r.npcId?r.name:nameOf(r)}`,`- Relationship: ${r.type}`,`- Status: ${r.status}`,r.knownNotes||'','');}
     if(lines.length===4)lines.push('No known connections recorded.');
     const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/markdown'}));const a=document.createElement('a');a.href=url;a.download=c.name.replace(/[^a-z0-9-]+/gi,'-')+'_Known_Connections.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
+  // Shared identity records live at the backup root. Relationships remain per Traveller.
+  let npcFocus='';
+  function sharedDirectory(){
+    const focus=findNpc(npcFocus);
+    const query=search.trim().toLowerCase();
+    const npcs=npcList().filter(n=>(!focus||n.id===focus.id)&&(!query||[n.name,n.occupation,n.affiliation,n.location,n.status,...npcRows(n).map(x=>x.c.name)].join(' ').toLowerCase().includes(query)));
+    return `<section class="panel connections-panel" id="sharedNpcDirectory"><div class="panel-head"><div><h3>Shared NPC directory</h3><p>${npcList().length} identities · one record per NPC, independent relationships</p></div><div class="actions">${npcAction('new','+ Create NPC',null,'primary')}${npcAction('import','Import Foundry NPCs',null)}${focus?npcAction('clear','Show all NPCs',null):''}</div></div><p>Use Assign Travellers to connect several characters at once. To link an existing relationship, open its Edit form and select the shared NPC. No automatic name merging.</p><div class="connection-grid">${npcs.map(n=>npcCard(n)).join('')||'<p class="empty">No matching shared NPCs. Create or import an NPC to begin.</p>'}</div></section>`;
+  }
+  function npcCard(n){
+    const rows=npcRows(n),active=rows.filter(x=>!x.r.archived);
+    return `<article class="connection-card shared-npc-card"><div class="panel-head"><div><h3>${esc(n.name)}</h3><p>${esc(n.occupation||'NPC')} · ${esc(n.affiliation||'No affiliation recorded')}</p></div><span class="pill">${esc(n.status)}</span></div><div class="connection-tags"><span class="pill good">${active.length} active relationships</span>${n.sourceId?'<span class="pill">Foundry identity</span>':''}${rows.length!==active.length?`<span class="pill">${rows.length-active.length} archived</span>`:''}</div><div class="connection-details">${detail('Location',n.location)}${detail('Contact details',n.contact)}${n.gmNotes?`<div class="connection-secret"><strong>Shared Referee notes</strong><div>${esc(n.gmNotes)}</div></div>`:''}</div><div class="npc-members"><div class="connection-hub">${esc(n.name)}<small>Shared NPC</small></div>${rows.map(({c,r})=>`<div class="npc-member"><div>${action('open',esc(c.name),c)}<small class="muted">${esc(r.status)}${r.archived?' · Archived':''}</small></div><span class="pill ${tone(r)}">${esc(r.type)}</span>${action('edit','Edit',c,r)}</div>`).join('')||'<p>No Travellers linked yet.</p>'}</div><div class="actions connection-actions">${npcAction('assign','+ Assign Travellers',n,'primary')}${npcAction('log','Log group interaction',n)}${npcAction('edit','Edit NPC',n)}</div></article>`;
+  }
+  function npcEditor(n=null,promote=null){
+    const r=promote?.r;
+    const old=n||{id:uid(),name:r?.name||'',occupation:r?.occupation||'',affiliation:r?.affiliation||'',location:r?.location||'',status:'Active',contact:'',gmNotes:'',sourceId:''};
+    openModal(n?'Edit shared NPC':'Create shared NPC',`<p>${promote?'Create a shared identity and link this existing relationship without changing its history or visibility. If this NPC already exists, cancel and use Edit connection to link it.':'Shared identity information is Referee-only. Editing it updates all linked dossier views, not relationship-specific notes.'}</p><div class="form-grid">${input('name','NPC name',old.name)}${input('status','NPC status',old.status)}${input('occupation','Occupation',old.occupation)}${input('affiliation','Affiliation',old.affiliation)}${input('location','Location',old.location)}${input('contact','Contact details',old.contact)}${area('gmNotes','Shared Referee notes',old.gmNotes)}</div>`,f=>{
+      const next={...old};for(const k of npcFields.filter(k=>k!=='sourceId'))next[k]=String(f.get(k)||'').trim();
+      check(next.name&&next.status,'NPC name and status are required.');
+      if(!n&&npcList().some(x=>norm(x.name)===norm(next.name))&&!confirm('An NPC with this name already exists. Create a separate identity anyway?'))throw Error('Cancelled. Use the existing NPC if appropriate.');
+      if(n)npcList()[npcList().indexOf(n)]=next;else npcList().push(next);
+      if(promote){r.npcId=next.id;r.history.push(event(state.session,'Linked shared NPC','Linked to '+next.name));log(promote.c,'Connection linked',next.name);}
+      log({name:next.name},n?'Shared NPC edited':'Shared NPC created','Shared identity saved.');
+      save();render();if(storageOK)notice('Shared NPC saved.');
+    });
+  }
+  function memberChoices(rows){
+    return `<div class="npc-choice-tools actions"><button type="button" class="secondary small-btn" data-npc-select="all">Select all eligible</button><button type="button" class="secondary small-btn" data-npc-select="none">Clear selection</button></div><div class="npc-choices">${rows.map(({c,disabled=false,reason='',checked=false})=>`<label class="inline"><input type="checkbox" name="members" value="${esc(c.dossierId)}" ${disabled?'disabled':''} ${checked&&!disabled?'checked':''}> <span>${esc(c.name)}${reason?`<small class="muted">${esc(reason)}</small>`:''}</span></label>`).join('')||'<p>No Travellers available.</p>'}</div>`;
+  }
+  function assignNpc(n){
+    const rows=state.characters.map(c=>{const existing=c.connections.find(r=>r.npcId===n.id);const unlinked=sameUnlinked(c,n);return {c,disabled:!!existing||unlinked,reason:existing?(existing.archived?'Archived relationship — restore individually':'Already linked'):unlinked?'Matching unlinked name — use Edit to link existing record':''};});
+    openModal('Assign Travellers · '+n.name,`<p>Creates one independent relationship for each selected Traveller. Existing or archived links are not overwritten. Matching unlinked names are skipped until you link them manually.</p>${memberChoices(rows)}<div class="form-grid"><label>Initial relationship<input name="type" required maxlength="100" list="sharedTypes" value="Contact"><datalist id="sharedTypes">${types.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></label><label>Relationship status<select name="status">${opts(statuses,'Active')}</select></label><label>Origin<select name="origin">${opts(['Campaign','Career'],'Campaign')}</select></label>${input('established','Established session',state.session)}${input('establishedDate','In-universe date','')}<label class="full inline"><input type="checkbox" name="known"> Known to all selected Travellers (unchecked = GM only)</label></div>`,f=>{
+      const members=[...new Set(f.getAll('members'))].map(find).filter(Boolean);
+      const type=String(f.get('type')||'').trim(),status=String(f.get('status')),origin=String(f.get('origin'));
+      check(members.length,'Select at least one eligible Traveller.');check(type&&statuses.includes(status)&&['Career','Campaign'].includes(origin),'Invalid relationship fields.');
+      check(members.every(c=>!duplicateNpc(c,n.id)&&!sameUnlinked(c,n)),'An existing relationship needs review. Reopen the editor.');
+      for(const c of members){const r={...blank(),npcId:n.id,name:n.name,type,status,origin,established:String(f.get('established')||'').trim(),establishedDate:String(f.get('establishedDate')||'').trim(),known:f.has('known')};r.history.push(event(state.session,'Connection added','Shared NPC assignment: '+n.name+' · '+type));c.connections.push(r);log(c,'Connection added',n.name+' · '+type);}
+      save();render();if(storageOK)notice('Added '+members.length+' independent relationships to '+n.name+'.');
+    },'Assign selected Travellers');
+  }
+  function groupInteraction(n){
+    const rows=npcRows(n).map(({c,r})=>({c,disabled:r.archived,reason:r.archived?'Archived — restore individually':r.type,checked:!r.archived}));
+    openModal('Group interaction · '+n.name,`<p>Record the same event in the selected Travellers’ separate relationship histories. This does not change their relationship type, ratings or known information.</p>${memberChoices(rows)}<div class="form-grid">${area('interaction','What happened?','')}</div>`,f=>{
+      const ids=new Set(f.getAll('members')),detail=String(f.get('interaction')||'').trim();const selectedRows=npcRows(n).filter(({c,r})=>ids.has(c.dossierId)&&!r.archived);
+      check(selectedRows.length&&detail,'Select at least one active relationship and enter details.');
+      for(const {c,r} of selectedRows){r.history.push(event(state.session,'Group interaction',detail));log(c,'Connection interaction',n.name+' · Group interaction recorded.');}
+      save();render();if(storageOK)notice('Interaction logged for '+selectedRows.length+' Travellers.');
+    },'Record group interaction');
+  }
+  function foundryPreview(d){
+    check(d&&d.schema==='traveller-character-foundry'&&d.version===1&&Array.isArray(d.characters),'Choose a Character Foundry version 1 backup.');
+    const ids=new Set();const candidates=[];
+    for(const c of d.characters){
+      if(c?.type!=='NPC'||c.archived===true)continue;
+      check(typeof c.id==='string'&&c.id.trim()&&!ids.has(c.id)&&typeof c.name==='string'&&c.name.trim(),'Invalid or duplicate Foundry NPC identity.');ids.add(c.id);
+      const str=k=>typeof c[k]==='string'?c[k].trim():'';
+      const existing=npcList().find(n=>n.sourceId===c.id);
+      const sameName=npcList().some(n=>norm(n.name)===norm(c.name));
+      candidates.push({sourceId:c.id,name:c.name.trim(),occupation:str('role'),affiliation:str('faction'),location:str('location'),status:str('status')||'Active',existing:!!existing,sameName});
+    }
+    openModal('Import NPC identities from Foundry',`<p>Imports name, role, faction, location, status and Foundry ID only. No skills, finances, secrets or notes. Archived NPCs are skipped. Existing Foundry IDs are skipped; same-name records require explicit selection and are not merged.</p><div class="npc-choices">${candidates.map(n=>`<label class="inline"><input type="checkbox" name="foundryNpc" value="${esc(n.sourceId)}" ${n.existing?'disabled':n.sameName?'':'checked'}><span>${esc(n.name)}<small class="muted">${esc(n.occupation)}${n.existing?' · Already imported':n.sameName?' · Same name exists; select only if a distinct identity':''}</small></span></label>`).join('')||'<p>No active NPCs found.</p>'}</div>`,f=>{
+      const chosen=new Set(f.getAll('foundryNpc'));const additions=candidates.filter(n=>chosen.has(n.sourceId)&&!npcList().some(x=>x.sourceId===n.sourceId));
+      check(additions.length,'Select at least one new NPC.');
+      for(const {existing,sameName,...n} of additions){npcList().push({...n,id:uid(),contact:'',gmNotes:''});log({name:n.name},'Shared NPC imported','Identity imported from Character Foundry.');}
+      npcFocus='';save();render();if(storageOK)notice('Imported '+additions.length+' NPC identities. Existing relationships unchanged.');
+    },'Import selected NPCs');
+  }
   function attach(){
-    $('content').addEventListener('click',e=>{const b=e.target.closest('[data-action^="conn-"]');if(!b)return;const c=find(b.dataset.owner),r=c?.connections.find(x=>x.id===b.dataset.rel);if(!c)return;switch(b.dataset.action){case 'conn-add':editor(c);break;case 'conn-edit':if(r)editor(c,r);break;case 'conn-log':if(r)interaction(c,r);break;case 'conn-archive':if(r&&confirm((r.archived?'Restore ':'Archive ')+nameOf(r)+'?')){r.archived=!r.archived;r.history.push(event(state.session,r.archived?'Archived':'Restored','Record and history retained.'));commit(c,r.archived?'Connection archived':'Connection restored',nameOf(r));}break;case 'conn-open':selected=c.name;page='character';render();$('dossierConnections')?.scrollIntoView({block:'start'});break;case 'conn-export':exportKnown(c);break;}});
+    $('dialogBody').addEventListener('click',e=>{const b=e.target.closest('[data-npc-select]');if(!b)return;for(const input of $('dialogBody').querySelectorAll('input[name=members]:not(:disabled)'))input.checked=b.dataset.npcSelect==='all';});
+    const picker=document.createElement('input');picker.type='file';picker.accept='.json,application/json';picker.hidden=true;picker.id='npcFoundryFile';document.body.append(picker);
+    picker.addEventListener('change',async()=>{try{const file=picker.files[0];if(file)foundryPreview(JSON.parse(await file.text()));}catch(e){notice('NPC import rejected: '+e.message,true);}finally{picker.value='';}});
+    $('content').addEventListener('click',e=>{const b=e.target.closest('[data-action^="conn-"]');if(!b)return;
+      if(b.dataset.action.startsWith('conn-npc-')){const n=findNpc(b.dataset.npc);switch(b.dataset.action){case 'conn-npc-new':npcEditor();break;case 'conn-npc-import':picker.click();break;case 'conn-npc-view':if(n){npcFocus=n.id;page='connections';search='';render();$('sharedNpcDirectory')?.scrollIntoView({block:'start'});}break;case 'conn-npc-clear':npcFocus='';render();break;case 'conn-npc-edit':if(n)npcEditor(n);break;case 'conn-npc-assign':if(n)assignNpc(n);break;case 'conn-npc-log':if(n)groupInteraction(n);break;}return;}
+      const c=find(b.dataset.owner),r=c?.connections.find(x=>x.id===b.dataset.rel);if(!c)return;switch(b.dataset.action){case 'conn-add':editor(c);break;case 'conn-edit':if(r)editor(c,r);break;case 'conn-promote':if(r&&!r.targetId&&!r.npcId)npcEditor(null,{c,r});break;case 'conn-log':if(r)interaction(c,r);break;case 'conn-archive':if(r&&confirm((r.archived?'Restore ':'Archive ')+nameOf(r)+'?')){r.archived=!r.archived;r.history.push(event(state.session,r.archived?'Archived':'Restored','Record and history retained.'));commit(c,r.archived?'Connection archived':'Connection restored',nameOf(r));}break;case 'conn-open':selected=c.name;page='character';render();$('dossierConnections')?.scrollIntoView({block:'start'});break;case 'conn-export':exportKnown(c);break;}});
     $('content').addEventListener('input',e=>{if(e.target.id==='connSearch'){search=e.target.value;const pos=e.target.selectionStart;render();$('connSearch').focus();$('connSearch').setSelectionRange(pos,pos);}});
     $('content').addEventListener('change',e=>{switch(e.target.id){case 'connType':filter=e.target.value;break;case 'connOwner':ownerFilter=e.target.value;break;case 'connVisibility':visibility=e.target.value;break;case 'connArchived':archived=e.target.checked;break;default:return;}render();});
   }

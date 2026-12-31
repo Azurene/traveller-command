@@ -929,3 +929,18 @@ button:disabled {
 .connection-node { border:1px solid var(--line); border-radius:5px; padding:6px 8px; }
 @media(max-width:650px) { .connection-map { grid-template-columns:1fr; } .connection-spoke { grid-template-columns:20px minmax(0,1fr) minmax(0,1fr); } }
 @media print { .connection-card,.connection-map,.connection-hub,.connection-secret { background:white!important;color:black!important; } }
+
+/* Shared NPC directory */
+.shared-npc-card .panel-head {align-items:flex-start;}
+.npc-members {display:grid;gap:8px;margin:14px 0;}
+.npc-member {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;}
+.npc-member button {white-space:normal;overflow-wrap:anywhere;text-align:left;}
+.npc-member small,.npc-choices small {display:block;font-size:11px;margin-top:3px;}
+.npc-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;}
+.npc-choices label {align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:6px;overflow-wrap:anywhere;}
+.npc-choices input {flex:none;margin-top:3px;}
+.npc-choice-tools {margin-top:12px;}
+.npc-results-heading {margin:18px 0 8px;}
+#sharedNpcDirectory {scroll-margin-top:16px;}
+@media(max-width:650px){.npc-choices{grid-template-columns:1fr}.npc-member{grid-template-columns:minmax(0,1fr) auto}.npc-member>button:last-child{grid-column:1/-1;justify-self:start;}}
+@media print{.shared-npc-card{background:white!important;color:black!important;}}

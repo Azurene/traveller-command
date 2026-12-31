@@ -71,3 +71,22 @@ The party can grow as characters are imported. Active training prevents replacem
 ### Upgrade verification
 
 The connections update passed Node syntax checks and Chromium interface tests with simulated localStorage: old backup restoration, add/edit/link, incoming relationships, interactions, archive/restore, directory search, known-only Markdown export, storage restoration, full JSON round trip, Lifepath import/reimport, and starting training. Actual localhost navigation was blocked by the test environment; verify using your own npm server before publishing. Add `**/*_Known_Connections.md` to the repository-root .gitignore if you save these exports inside the repository (prefer storing exports outside it).
+
+## Shared NPC directory update
+
+Open **Connections** in the sidebar. Create a shared NPC, or import NPC identities from a Character Foundry version 1 JSON backup. The import previews names and skips archived NPCs and previously imported Foundry IDs; same-name entries are not automatically merged. Only identity fields are imported, not skills, finances, secrets or notes. No live synchronization.
+
+- Select **Assign Travellers** on an NPC card, choose one or several eligible Travellers, set the initial relationship and optionally mark it known. Each Traveller receives an independent relationship. Existing and archived links are excluded; a matching unlinked name must be linked manually through its Edit form.
+- Existing unlinked records can select a Shared NPC in Edit, or use Create shared NPC from this. Existing notes, history and ratings are preserved. One linked relationship per Traveller/NPC is allowed, including archived records. To resolve duplicate legacy records, review and archive/unlink them manually; no automatic merges.
+- Edit NPC changes shared identity fields in all linked GM views. The individual recorded name and relationship-specific details remain separate (including the known name used in the known-only Markdown export).
+- View shared NPC from a dossier opens the NPC card and its associated Travellers. Log group interaction copies a session-labelled event into each selected nonarchived relationship without changing trust, loyalty, visibility or relationship type.
+- Backups retain the existing schema/version and storage key. New root `npcDirectory` and relationship `npcId` fields are initialized automatically for older backups; unlinked records stay unlinked. All full backups and shared NPC details are Referee-only. The public starter remains empty.
+- No NPC deletion/merge or live Foundry sync in this version. Edit status to record an NPC's departure or death; archive individual relationships as needed.
+
+### Installation
+
+Export a fresh Character Command JSON backup before applying the patch. From the Git root, run `git apply --check <patch>` then `git apply <patch>` if it passes. The patch expects `docs/Traveller_Character_App/`. Alternatively replace the changed files from the application ZIP. Preserve the parent suite navigation stylesheet. Start your existing npm server and open Character Command. Existing data migrates when loaded; use Export JSON to keep a new backup. A separate private Session 1 migration is optional and must not replace newer progress.
+
+### Verification of this update
+
+Node syntax checks and Chromium tests (HTML and scripts injected, simulated localStorage) passed: old backup restoration, Foundry import/reimport, multi-Traveller assignment and select-all, duplicate protection including archived links, individual edits, shared location updates, group interactions, legacy linking and promotion, known-only Markdown export, JSON round trip and private migration. Original skills, characteristics and historical entries were checked during migration. Native localhost navigation was blocked; test actual browser persistence on your own npm server. The separate private migration links two uniquely matching names from the supplied backups; review these links. No additional relationships are created. Keep the private migration outside Git.
