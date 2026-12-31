@@ -45,3 +45,10 @@ npm-debug.log*
 .wrangler/
 .dev.vars
 .dev.vars.*
+
+# Character connection exports
+**/*_Known_Connections.md
+
+# Private inventory and catalogue exports
+**/*_PRIVATE.json
+**/catalogue-private.json
