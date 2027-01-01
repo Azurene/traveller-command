@@ -116,6 +116,8 @@ Use Mass classification in Stats & effects, the catalogue or acquisition editor.
 ## Combat loadout (2.3)
 See [Combat loadout](../shared/COMBAT_LOADOUT.md) for structured attachment effects, mass, weapon readiness and ammunition links.
 
-## Embedded dossier editing (v2.3.1)
+## Shared native equipment editing (v2.6)
 
-Character Command can open the existing equipment details and record forms in a same-origin iframe. The embedded editor validates the complete resource state and saves through the Shared Campaign Core before reporting success. It restricts edits to the selected owner's existing item and preserves the ledger, account data and acquisition/sale links. No new storage keys or dependencies.
+Character Command and Resource Command use the same native equipment details and record dialogs from the shared equipment editor. The restricted dossier editor validates the complete resource state and saves through the Shared Campaign Core before reporting success. It restricts edits to the selected owner's existing item and preserves the ledger, account data and acquisition/sale links. No new storage keys or dependencies.
+
+See [Equipment architecture](../shared/EQUIPMENT_ARCHITECTURE.md). Linked catalogue definitions now record a revision fingerprint; relink explicitly to adopt changes.

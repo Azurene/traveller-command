@@ -1,0 +1,27 @@
+/* Inventory extension */
+.inv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}.inv-card{margin:0}.inv-card h3{overflow-wrap:anywhere}.inv-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:12px 0}.inv-stats div{min-width:0;border-bottom:1px solid var(--line);padding-bottom:7px}.inv-stats dt{color:var(--muted);font-size:11px}.inv-stats dd{margin:4px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}.inv-review{color:var(--gold)}#invDialog{width:min(850px,calc(100% - 28px))}#invDialog details summary{cursor:pointer;color:var(--accent)}#invDialog .form-grid{margin-bottom:0}#invDialog .inv-attachment{border:1px solid var(--line);border-radius:7px;padding:12px;margin:10px 0}#equipmentRows .row-actions{flex-wrap:wrap;min-width:140px}#invDialog h3{margin-top:10px}#invDialog p{overflow-wrap:anywhere}#invDialog textarea{resize:vertical}@media(max-width:650px){.inv-stats{grid-template-columns:1fr}}
+
+/* Expandable equipment reference text */
+.inv-reference{border:1px solid var(--line);border-radius:6px;margin:9px 0;background:#101c28;padding:10px 12px;min-width:0}
+.inv-reference summary{cursor:pointer;color:var(--accent);font-weight:650;overflow-wrap:anywhere}
+.inv-reference-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;color:var(--text);margin:10px 0}
+.inv-reference-editor{border-top:1px solid var(--line);padding-top:14px;min-width:0}
+.inv-reference-editor>.actions{margin:10px 0}.inv-reference-editor>.actions select{flex:1;min-width:120px}
+.inv-reference-row{border:1px solid var(--line);background:#101c28;border-radius:7px;padding:12px;margin:10px 0;display:grid;gap:10px}
+.inv-reference-row .panel-head{margin:0;flex-wrap:wrap}.inv-reference-row textarea{min-height:100px;resize:vertical}
+.inv-readonly h3{margin-top:18px}.inv-reward-summary{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}.inv-readonly p{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Native equipment dialogs in either application. */
+#invDialog,#itemDialog{max-height:90vh;overflow:auto;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+#itemDialog{width:min(650px,calc(100% - 28px))}#invDialog{width:min(850px,calc(100% - 28px))}
+:is(#invDialog,#itemDialog) .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+:is(#invDialog,#itemDialog) .full{grid-column:1/-1}
+:is(#invDialog,#itemDialog) label{display:flex;flex-direction:column;gap:6px;min-width:0}
+:is(#invDialog,#itemDialog) label.inline{flex-direction:row;align-items:center}
+:is(#invDialog,#itemDialog) :is(input,select,textarea){min-width:0;width:100%}
+:is(#invDialog,#itemDialog) input[type=checkbox]{width:auto}
+:is(#invDialog,#itemDialog) .dialog-head,:is(#invDialog,#itemDialog) .dialog-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+:is(#invDialog,#itemDialog) .dialog-actions{justify-content:flex-end;position:sticky;bottom:0;background:var(--panel);padding:12px 0 4px;border-top:1px solid var(--line)}
+:is(#invDialog,#itemDialog) .error{color:var(--red,#ff9b91);white-space:pre-wrap;min-height:20px;margin:8px 0}
+:is(#invDialog,#itemDialog) .small-btn{white-space:normal}
+@media(max-width:650px){:is(#invDialog,#itemDialog) .form-grid{grid-template-columns:1fr}:is(#invDialog,#itemDialog){padding:12px}}

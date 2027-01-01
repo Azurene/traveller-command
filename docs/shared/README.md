@@ -57,7 +57,7 @@ See [Combat loadout](COMBAT_LOADOUT.md).
 
 ## Dossier equipment editing (v2.3.1)
 
-The dossier hosts Resource Command's existing forms in a same-origin iframe; private item and account IDs are passed by postMessage, not in the request URL. The resource validator, selected-record guard and shared storage stale-write protection are applied before acknowledging a save. The editor is intentionally limited to existing equipment. Run `node docs/shared/dossier-equipment-tests.js` from the repository root; it is also included in the existing equipment test suite.
+Since v2.6, both applications mount the same native equipment dialogs from `equipment-editor.js`; the v2.3.1 iframe bridge has been removed. The resource validator, selected-record guard and shared storage stale-write protection are applied before acknowledging a save. The editor is intentionally limited to existing equipment. Run `node docs/shared/dossier-equipment-tests.js` from the repository root; it is also included in the existing equipment test suite.
 
 ## Master equipment catalogue (2.4)
 
@@ -66,3 +66,7 @@ See [MASTER_CATALOGUE.md](MASTER_CATALOGUE.md) for private import, compatibility
 ## Shared architecture (v2.5)
 
 See [ARCHITECTURE.md](ARCHITECTURE.md). The core now delegates storage access and shared schema/migration logic to separate modules. Native app validators and the v2.4.1 save safeguards remain in place. IndexedDB and asynchronous transaction coordination are deferred.
+
+## Equipment architecture (v2.6)
+
+See [EQUIPMENT_ARCHITECTURE.md](EQUIPMENT_ARCHITECTURE.md) for native editing, compatibility validation, catalogue revision tracking and tests.

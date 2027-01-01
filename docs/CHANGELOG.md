@@ -50,3 +50,11 @@ Validation: all JavaScript passed syntax checks; the existing transfer and Lifep
 - Extracted campaign schema/migration helpers and synchronous storage adapter; introduced an object-based save/load API while preserving existing keys, schemas and native validation.
 - Added independent equipment regression commands and architecture tests; synchronized package, lockfile and launcher release version.
 - No IndexedDB migration yet. No new dependencies or private catalogue data. See `shared/ARCHITECTURE.md`.
+
+## 2.6.0 - Equipment architecture
+
+- Both Character and Resource Command mount the same native equipment editor; removed the iframe bridge and duplicate record editing logic.
+- Central compatibility checks for installed attachments, ammunition and software hosts; shared resource validation and guarded dossier writes.
+- Reuse one resolved equipment model per dossier render or refresh; keep physical mass accounting independent of mechanical approval.
+- Track catalogue definition revisions on acquisition/relink without changing owned statistics or acquisition history.
+- Add equipment architecture regression tests. Existing storage keys, JSON backup version, private catalogue import and dependency-free server remain unchanged.

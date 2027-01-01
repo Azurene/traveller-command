@@ -21,3 +21,5 @@ PORT=8000 npm start  # optional alternate port (macOS/Linux)
 You can also run `node server.cjs` directly. `HOST` can be `127.0.0.1` (default), `::1` or `localhost`. The server is for private development only; do not store private backups inside `docs/`. The static site is still deployed from `docs/` on GitHub Pages, without Node or npm on the hosting service.
 
 See [Shared Architecture v2.5](docs/shared/ARCHITECTURE.md) for module ownership, test commands and the future IndexedDB migration.
+
+See [Equipment Architecture v2.6](docs/shared/EQUIPMENT_ARCHITECTURE.md) for the native equipment editor, catalogue revision links and calculation pipeline.

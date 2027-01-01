@@ -1,0 +1,22 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const M=require('./equipment-catalogue.js'),E=require('./equipment-effects.js'),C=require('./combat-loadout.js'),G=require('./dossier-equipment-guard.js'),Editor=require('./equipment-editor.js');
+const clone=x=>JSON.parse(JSON.stringify(x));
+const standard=(id,family,tags=[],extra={})=>({id,item:id,category:'Weapon',tl:8,value:10,notes:'',stats:{mass:'1',damage:'2D'},referenceSections:[],mechanics:E.blank(),master:{source:'Synthetic',pages:[1],family,tags,...extra}});
+const gun=standard('gun','pistol',['slug']), rifle=standard('rifle','rifle',['rifle']), accessory={...standard('scope','accessory',[],{rule:'rifle-heavy'}),category:'Attachment'}, ammo={...standard('ammo','ammo',[],{ammoFor:'gun'}),category:'Ammunition'};
+const account=id=>({id,cash:100,shares:0,passages:0,pension:0,debt:0,tas:false});
+const item=(id,cat='Weapon')=>({id,owner:'A',item:id,category:cat,qty:1,value:10,tl:8,cap:null,ruleTL:null,status:'Purchased',availability:'Carried',location:'',notes:''});
+const d={version:1,settings:{name:'Synthetic',session:'S1',tl:10,shareValue:1},accounts:[account('Party fund'),account('A'),account('B')],transactions:[],equipment:[item('owned'),item('rounds','Ammunition')],catalogue:[gun,rifle,accessory,ammo]};
+const editor=Editor.create({getState:()=>d,commit(){throw Error('not used');},notify(){},doc:{}});editor.validateResources(d);
+const e=d.equipment[0], rounds=d.equipment[1];M.link(e,gun);M.link(rounds,ammo);
+assert.equal(M.referenceStatus(e,gun),'Linked revision current; owned copy retained');assert.equal(M.revision(gun),M.revision(Object.fromEntries(Object.entries(gun).reverse())));
+const changed={...gun,stats:{...gun.stats,damage:'4D'}};assert.match(M.referenceStatus(e,changed),/changed/);assert.equal(e.inventory.stats.damage,'2D');M.link(e,changed,true);assert.equal(e.inventory.stats.damage,'4D');assert.equal(e.value,10);assert.equal(e.owner,'A');
+assert.equal(M.ammunitionIssue(e,rounds,d.catalogue),'');assert.match(M.ammunitionIssue(e,{...rounds,owner:'B'},d.catalogue),/another account/);assert.match(M.ammunitionIssue(e,null,d.catalogue),/missing/);
+e.inventory.combat={readiness:'Unspecified',hands:1,ammoIds:[rounds.id],loaded:null};assert(M.validateConfiguration(e,d));
+e.inventory.attachments.push({catalogueId:accessory.id,name:'Scope',status:'Installed',tl:8,value:10,effect:'',combat:{...C.attachmentBlank(),compatibility:'Approved',damage:'9D'}});assert.throws(()=>M.validateConfiguration(e,d),/incompatible/);
+const c={current:{STR:6,DEX:7,END:8,INT:9,EDU:10,SOC:11},skills:[]};const model=E.calculate(c,[e,rounds],d.catalogue);assert.equal(model.modifiedById.get(e.id).stats.damage,'4D');assert.equal(model.modifiedById.get(e.id).attachments.length,0);
+const before=clone(d),next=clone(d);next.equipment[0].notes='Changed';let writes=0;const core={read:()=>clone(before),saveData(){writes++;}};G.check(before,next,e.id,e.owner);G.save(core,'key',before,next);assert.equal(writes,1);assert.throws(()=>G.save({...core,read:()=>next},'key',before,next),/changed while/);assert.equal(writes,1);assert.throws(()=>G.save({...core,saveData(){throw Error('quota');}},'key',before,next),/quota/);
+const tampered=clone(before);tampered.equipment[0].inventory.catalogueRevision='other';assert.throws(()=>G.check(before,tampered,e.id,e.owner),/cannot be changed/);
+const invalid=clone(d);invalid.transactions.push({id:'x',session:'S1',resource:'cash',from:'A',to:'Outside party',amount:101,description:'Synthetic',notes:''});assert.throws(()=>editor.validateResources(invalid),/negative/);
+for(const folder of ['Traveller_Character_App','Traveller_Resource_App']){const html=fs.readFileSync(path.join(__dirname,'..',folder,'index.html'),'utf8');assert.match(html,/shared\/equipment-editor\.js/);assert.match(html,/shared\/equipment-editor\.css/);assert.doesNotMatch(html,/dossierEquipmentFrame|<dialog id="invDialog"|<dialog id="itemDialog"/);}
+console.log('Equipment architecture tests passed: shared validation, versioned references, central compatibility, resolved model, guarded saves and native editor entry points.');

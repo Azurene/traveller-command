@@ -60,8 +60,9 @@ function matches(target,s,p){return norm(target)===norm(skillLabel(s,p));}
 function strongest(values){return Math.max(0,...values)+Math.min(0,...values);}
 function calculate(c,items=[],catalogue=root.MasterCatalogue?.all?.()||[]){
  const warnings=[],sources=[],hosts=new Map(),expertRows=[],effects=[],effective={...c.current};
+ const modifiedById=new Map(items.map(e=>[e.id,Combat.effective(e,catalogue)]));
  const validItems=items.filter(e=>{try{validate(mechanics(e));return true;}catch(err){warnings.push(e.item+': '+err.message);return false;}});
- for(const e of validItems){const m=mechanics(e);const modified=Combat.effective(e,catalogue);warnings.push(...modified.warnings.map(w=>e.item+': '+w));if(m.activation!=='Inactive'&&!ready(e))warnings.push(e.item+': '+reason(e)+'. Effects disabled.');if(!ready(e))continue;
+ for(const e of validItems){const m=mechanics(e);const modified=modifiedById.get(e.id);warnings.push(...modified.warnings.map(w=>e.item+': '+w));if(m.activation!=='Inactive'&&!ready(e))warnings.push(e.item+': '+reason(e)+'. Effects disabled.');if(!ready(e))continue;
   if(m.hostCapacity>0&&['Installed','Active'].includes(m.activation))hosts.set(e.id,{id:e.id,name:e.item,capacity:m.hostCapacity,used:0,programs:[]});
   for(const [index,f] of m.effects.entries()){
    if(armour(e)&&wornQuantity(e)===0&&['protection','radiation'].includes(f.kind))continue;
@@ -76,8 +77,8 @@ function calculate(c,items=[],catalogue=root.MasterCatalogue?.all?.()||[]){
    const n=numberStat(modified.stats[kind]);if(n!==null&&Number.isInteger(n))effects.push({kind,value:n,item:e.item,itemId:e.id,stack:false,note:'Recorded armour statistic',target:''});
   }
  }
- for(const e of validItems.filter(Combat.weapon))effects.push(...Combat.conditional(e,validItems,catalogue));
- for(const p of expertRows){const h=hosts.get(p.hostId);if(!h||p.hostId===p.itemId){warnings.push(p.item+': No eligible installed/active host.');continue;}const program=validItems.find(e=>e.id===p.itemId),host=validItems.find(e=>e.id===p.hostId);if(root.MasterCatalogue?.hostCompatibility(program,host,catalogue)==='Incompatible'){warnings.push(p.item+': Incompatible catalogue host; Expert benefits disabled.');continue;}h.used+=p.value;h.programs.push(p);}
+ for(const e of validItems.filter(Combat.weapon))effects.push(...Combat.conditional(e,validItems,catalogue,modifiedById.get(e.id)));
+ for(const p of expertRows){const h=hosts.get(p.hostId);if(!h||p.hostId===p.itemId){warnings.push(p.item+': No eligible installed/active host.');continue;}const program=validItems.find(e=>e.id===p.itemId),host=validItems.find(e=>e.id===p.hostId);const issue=root.MasterCatalogue?.hostIssue(program,host,catalogue);if(issue){warnings.push(p.item+': '+issue+'; Expert benefits disabled.');continue;}h.used+=p.value;h.programs.push(p);}
  for(const h of hosts.values()){if(h.used>h.capacity){warnings.push(h.name+': Bandwidth '+h.used+'/'+h.capacity+' exceeded. All Expert programs on this host are disabled.');continue;}effects.push(...h.programs);}
  for(const a of attributes){const list=effects.filter(e=>e.kind==='attribute'&&e.target===a);effective[a]=Math.max(0,Math.min(99,c.current[a]+strongest(list.map(e=>e.value))));if(list.length)sources.push(...list);}
  const layers={};for(const k of ['protection','radiation']){const list=effects.filter(e=>e.kind===k);const ordinary=list.filter(e=>!e.stack),stacked=list.filter(e=>e.stack);layers[k]={value:Math.max(0,...ordinary.map(e=>e.value))+stacked.reduce((n,e)=>n+e.value,0),sources:list};if(ordinary.length>1)warnings.push('Multiple '+k+' sources: only highest non-stacking value used. Confirm layering.');}
@@ -85,7 +86,7 @@ function calculate(c,items=[],catalogue=root.MasterCatalogue?.all?.()||[]){
  const mass=sumMass(loadRows.map(r=>r.mass)),unknown=loadRows.filter(r=>r.isCarried&&(r.unit===null||r.attachmentUnknown.length)).map(r=>r.name+(r.attachmentUnknown.length?' (attachment mass: '+r.attachmentUnknown.join(', ')+')':''));
  const athletics=['Strength','Endurance'].reduce((n,p)=>n+Math.max(0,...(c.skills||[]).filter(s=>s.skill==='Athletics'&&s.specialty===p).map(s=>s.level)),0);
  const limit=Math.max(0,effective.STR+effective.END+athletics+strongest(effects.filter(e=>e.kind==='carry').map(e=>e.value)));
- return {catalogue,effective,effects,sources,layers,hosts:[...hosts.values()],warnings,mass,unknown,limit,items,loadRows};
+ return {catalogue,modifiedById,effective,effects,sources,layers,hosts:[...hosts.values()],warnings,mass,unknown,limit,items,loadRows};
 }
 function check(model,{skill, specialty='',attribute,learned,baseSkillDM,conditionalId=''}){
  let sd=baseSkillDM,source='';const applicable=[];
@@ -100,7 +101,7 @@ function check(model,{skill, specialty='',attribute,learned,baseSkillDM,conditio
  const chosen=conditional.find(e=>e.id===conditionalId);const ad=attribute==='None'?0:dm(model.effective[attribute]);
  return {skillDM:sd,attributeDM:ad,conditionalDM:chosen?.value||0,source,conditional,chosen};
 }
-function forCharacter(c){try{const core=root.CampaignCore,r=core.read('resourceCommand'),match=core.accountMatch(c,r);const model=calculate(c,match.account?r.equipment.filter(e=>e.owner===match.account.id):[],r?.catalogue||[]);model.link=match.method;model.loadKnown=!!match.account;if(!match.account)model.warnings.push('No unique resource account. Link it in Resource Command.');return model;}catch(e){const m=calculate(c,[],[]);m.loadKnown=false;m.warnings.push('Equipment unavailable: '+e.message);return m;}}
+function forCharacter(c){try{const core=root.CampaignCore,r=core.read('resourceCommand'),match=core.accountMatch(c,r);const model=calculate(c,match.account?r.equipment.filter(e=>e.owner===match.account.id):[],r?.catalogue||[]);model.resourceSnapshot=r;model.link=match.method;model.loadKnown=!!match.account;if(!match.account)model.warnings.push('No unique resource account. Link it in Resource Command.');return model;}catch(e){const m=calculate(c,[],[]);m.resourceSnapshot=null;m.loadKnown=false;m.warnings.push('Equipment unavailable: '+e.message);return m;}}
 function describe(f){return kinds[f.kind]+(f.target?' · '+f.target:'')+' · '+(f.kind==='expert'?f.value+' bandwidth':sign(f.value))+(f.stack?' · additive layer':'')+(f.note?' · '+f.note:'');}
 function panel(c,model=forCharacter(c)){
  const items=model.items.filter(owned), weapons=items.filter(e=>e.inventory?.stats?.damage||norm(e.category)==='weapon'||norm(e.category)==='blade');
