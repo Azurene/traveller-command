@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict');
+global.TravellerUtils={cloneJSON:x=>structuredClone(x),uid:()=>"generated-id"};
+global.TravellerRules={characteristicDM:x=>x>=9?1:x<=2?-2:0};
+global.CharacterTransfer={career:c=>c.terms.at(-1)?.name||'No career recorded',limits:{Weapon:[1000,10]},skillRows:c=>c.skills.map(s=>({skill:s.name,specialty:s.specialty,level:s.level}))};
+const R=require('../docs/shared/character-registration.js');
+const c={id:'life-1',name:'Aster Vale',age:34,species:'Human',homeworld:'Terra',stats:{STR:7,DEX:8,END:6,INT:9,EDU:10,SOC:7},cash:5000,debt:0,shares:1,pension:0,tas:true,skills:[{name:'Medic',specialty:'',level:1}],terms:[{name:'Agent'}],benefits:[{name:'Weapon',selection:'Laser pistol',career:'Agent',notes:''}],connections:[{type:'Ally',name:'Mira',note:'Career contact'}],equipment:'',finished:true};
+const base={characterCommand:{schema:'traveller-character-command',version:1,session:'Session 1',characters:[],history:[],npcDirectory:[],relationshipMap:{positions:[]}},resourceCommand:R.resourceSeed('Session 1')};
+const made=R.register(c,base,{session:'Session 2',connections:false});
+assert.equal(made.dossier.dossierId,'traveller:life-1');assert.equal(made.account.dossierId,'traveller:life-1');assert.equal(made.account.cash,5000);assert.equal(made.equipmentCount,1);assert.equal(made.changes.characterCommand.characters.length,1);assert.equal(made.changes.resourceCommand.accounts.length,2);assert.equal(made.changes.characterCommand.history[0].action,'Coordinated character registration');
+assert.throws(()=>R.register(c,made.changes,{session:'Session 2',connections:false}),/already registered/);
+const collision=structuredClone(base);collision.resourceCommand.accounts.push({id:'Aster Vale',cash:0,shares:0,passages:0,pension:0,tas:false});assert.throws(()=>R.register(c,collision,{connections:false}),/already uses this character identity or name/);
+console.log('Character registration tests passed: stable dossier/account links, benefit records, history, duplicate registration and account collision rejection.');

@@ -77,6 +77,13 @@ CharacterTransfer.install({
  }
 });
 
+CharacterRegistration.install({
+ getSession:()=>state.session,
+ getSkills:c=>CharacterTransfer.skillRows(c).map(s=>{const skill=SK.find(k=>k.toLowerCase()===s.skill.toLowerCase());if(!skill)throw Error('Unsupported skill: '+s.skill);return {...s,skill};}),
+ error:notice,
+ async after(){const fresh=CampaignCore.loadData(KEY);if(fresh){state=validate(fresh);selected=state.characters.at(-1)?.name||selected;page='character';render();notice('Character registered across Character and Resource Command.');}}
+});
+
 Connections.attach();
 RelationshipMap.attach();
 
