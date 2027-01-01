@@ -1,5 +1,7 @@
 # Traveller Campaign Toolkit
 
+> **v3.1 stabilization:** See [Database health, recovery and privacy checks](shared/STABILIZATION.md). Existing IndexedDB databases do not need another migration.
+
 > **v3.0 storage update:** IndexedDB is now authoritative after explicit migration. See [IndexedDB migration and recovery](shared/INDEXEDDB.md) before upgrading. Older localStorage descriptions below describe historical releases.
 
 One static repository containing five Traveller applications with a shared campaign core. The `docs/index.html` file is the launcher. No build step, production server-side code, account system, API keys or external libraries are required.

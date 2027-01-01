@@ -5,6 +5,7 @@ const http = require('node:http');
 const fs = require('node:fs/promises');
 const { realpathSync } = require('node:fs');
 const path = require('node:path');
+const { privateName } = require('./private-path.cjs');
 
 const ROOT = realpathSync(path.join(__dirname, 'docs'));
 const MIME = {
@@ -29,6 +30,7 @@ const MIME = {
 function createServer(root = ROOT) {
     root = realpathSync(root);
     const inside = file => file === root || file.startsWith(root + path.sep);
+    const privateFile = file => privateName(path.relative(root, file).split(path.sep).join('/'));
 
     return http.createServer(async (req, res) => {
         res.setHeader('Cache-Control', 'no-store');
@@ -54,18 +56,18 @@ function createServer(root = ROOT) {
             if (pathname.split('/').includes('..')) return reply(403, 'Forbidden');
             const query = req.url.slice(rawPath.length);
             let file = path.resolve(root, '.' + pathname);
-            if (!inside(file)) return reply(403, 'Forbidden');
+            if (!inside(file) || privateFile(file)) return reply(403, 'Forbidden');
 
             // Resolve symlinks before reading or redirecting, including index files.
             file = await fs.realpath(file);
-            if (!inside(file)) return reply(403, 'Forbidden');
+            if (!inside(file) || privateFile(file)) return reply(403, 'Forbidden');
             let stat = await fs.stat(file);
             if (stat.isDirectory()) {
                 if (!rawPath.endsWith('/')) {
                     return reply(301, 'Moved permanently', { Location: rawPath + '/' + query });
                 }
                 file = await fs.realpath(path.join(file, 'index.html'));
-                if (!inside(file)) return reply(403, 'Forbidden');
+                if (!inside(file) || privateFile(file)) return reply(403, 'Forbidden');
                 stat = await fs.stat(file);
             }
             if (!stat.isFile()) return reply(404, 'File not found');

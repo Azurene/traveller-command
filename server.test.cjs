@@ -29,7 +29,7 @@ async function listen(t, root) {
 
 test('serves launcher, all five applications and shared assets', async t => {
     const request = await listen(t);
-    for (const url of ['/', '/Traveller_Character_App/', '/Traveller_Resource_App/', '/Campaign_Tracker_Autosave/', '/Traveller_Character_Foundry/', '/Traveller_Lifepath/', '/Traveller_Character_App/index.html?campaignValidate=1']) {
+    for (const url of ['/', '/Traveller_Character_App/', '/Traveller_Resource_App/', '/Campaign_Tracker_Autosave/', '/Traveller_Character_Foundry/', '/Traveller_Lifepath/', '/Traveller_Character_App/index.html?campaignValidate=1', '/shared/database-health.html', '/shared/indexeddb-check.html']) {
         const res = await request(url);
         assert.equal(res.status, 200, url);
         assert.match(res.headers['content-type'], /^text\/html/);
@@ -79,4 +79,21 @@ test('does not list directories or follow symlinks outside the document root', a
     }
     assert.equal((await request('/escape.json')).status, 403);
     assert.equal((await request('/escape-index/')).status, 403);
+});
+
+ test('rejects private filenames and private directories even if accidentally placed in docs', async t => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'traveller-private-'));
+    t.after(() => fs.rm(root, { recursive: true, force: true }));
+    await fs.mkdir(path.join(root, 'exports'));
+    await fs.writeFile(path.join(root, 'Synthetic_PRIVATE.json'), '{}');
+    await fs.writeFile(path.join(root, 'exports', 'index.html'), 'synthetic');
+    await fs.writeFile(path.join(root, 'public.json'), '{}');
+    const request = await listen(t, root);
+    assert.equal((await request('/Synthetic_PRIVATE.json')).status, 403);
+    assert.equal((await request('/%53ynthetic_PRIVATE.json')).status, 403);
+    assert.equal((await request('/exports/')).status, 403);
+    assert.equal((await request('/public.json')).status, 200);
+    try { await fs.symlink(path.join(root, 'Synthetic_PRIVATE.json'), path.join(root, 'alias.json')); }
+    catch (e) { if (['EPERM','EACCES','ENOSYS'].includes(e.code)) return; throw e; }
+    assert.equal((await request('/alias.json')).status, 403);
 });

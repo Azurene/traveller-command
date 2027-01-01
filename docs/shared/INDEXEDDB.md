@@ -1,5 +1,7 @@
 # Traveller Command 3.0 — IndexedDB storage
 
+For v3.1 health inspection, recovery exports, privacy checks and local acceptance tests, see [Database stabilization](STABILIZATION.md).
+
 ## Before upgrading
 
 1. On v2.8, export a **full unified private JSON backup** from the launcher. Verify that it contains every saved application and keep it outside the repository and `docs/`.

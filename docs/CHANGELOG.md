@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.1.0 — Database Stabilization
+
+- Read-only database health and recovery page, raw/candidate exports, optional persistent storage request.
+- Backup/save race checks, restore/save exclusion, revision validation before commits and observer error isolation.
+- No legacy fallback for missing tracker metadata; startup recovery link and refresh status fixes.
+- Expanded isolated native diagnostic and stabilization tests; Git-index/served-tree privacy check and local server private-path guard.
+- No database schema, storage origin or backup format changes. Native browser verification remains a local acceptance step.
+
 ## 3.0.0 — IndexedDB Migration
 
 - Native IndexedDB domain transactions with revision checks and atomic selective restore.

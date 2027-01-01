@@ -1,12 +1,12 @@
 {
   "name": "traveller",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Traveller campaign management suite",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "npm run test:indexeddb && npm run test:architecture && npm run test:interface && npm run test:performance && npm run test:core && npm run test:equipment && npm run test:transfer && npm run test:lifepath && npm run test:server",
+    "test": "npm run test:stabilization && npm run test:privacy && npm run test:indexeddb && npm run test:architecture && npm run test:interface && npm run test:performance && npm run test:core && npm run test:equipment && npm run test:transfer && npm run test:lifepath && npm run test:server",
     "start": "node server.cjs",
     "dev": "node --watch server.cjs",
     "test:core": "node docs/shared/core-tests.js",
@@ -25,7 +25,9 @@
     "test:equipment-architecture": "node docs/shared/equipment-architecture-tests.js",
     "test:performance": "node docs/shared/performance-tests.js",
     "test:interface": "node docs/shared/interface-tests.js",
-    "test:indexeddb": "node tests/indexeddb-tests.cjs"
+    "test:indexeddb": "node tests/indexeddb-tests.cjs",
+    "test:stabilization": "node tests/stabilization-tests.cjs",
+    "test:privacy": "node tests/privacy-check.cjs"
   },
   "repository": {
     "type": "git",
