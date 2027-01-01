@@ -12,12 +12,7 @@ function requireThat(ok, message) { if (!ok) throw new Error(message); }
 function uniqueIds(items, label) { const ids = new Set(); for (const x of items) { requireThat(isObject(x) && isText(x.id) && x.id.trim(), `${label}: each item needs a nonempty id.`); requireThat(!ids.has(x.id), `${label}: duplicate id ${x.id}.`); ids.add(x.id); } }
 function normalize(s) {
   requireThat(isObject(s), 'The JSON root must be an object.');
-  // Accept the previous application format as well as the new ID-based format.
-  if (Array.isArray(s.trackers) && !s.sessions && Array.isArray(s.clues)) {
-    const old = s; const sid = String(old.session ?? '1');
-    s = { ...old, activeSession: sid, trackers: old.trackers.map((t, i) => ({ ...t, id: `tracker-${i + 1}`, min: 0, max: t.statuses.length - 1, level: old.levels?.[i] ?? t.start })), sessions: [{ id: sid, title: old.campaign?.subtitle || `Session ${sid}`, discoveryTitle: old.campaign?.discoveryTitle, clues: old.clues.map((text, i) => ({ id: `clue-${i + 1}`, text, done: old.checks?.[i] ?? false })), notes: (old.noteFields || []).map((label, i) => ({ id: `note-${i + 1}`, label, text: old.notes?.[i] ?? '' })) }], history: (old.history || []).map(h => ({ trackerId: `tracker-${h.i + 1}`, trackerName: old.trackers[h.i]?.name, from: h.from, to: h.to, reason: h.reason, sessionId: String(h.session ?? sid), time: h.time || '' })) };
-    for (const k of ['levels', 'clues', 'checks', 'noteFields', 'notes', 'session']) delete s[k];
-  }
+  s = CampaignCore.migrateTracker(s,false);
   requireThat(Array.isArray(s.trackers), 'trackers must be an array.'); uniqueIds(s.trackers, 'Trackers');
   requireThat(Array.isArray(s.sessions) && s.sessions.length > 0, 'sessions must contain at least one session.'); uniqueIds(s.sessions, 'Sessions');
   for (const t of s.trackers) {
@@ -454,6 +449,6 @@ $('reset').onclick = () => {
 window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
 // Restore the last campaign without requiring a file picker.
-try { const raw = CampaignCore.getItem(STORAGE_KEY); if (raw) { const saved = JSON.parse(raw); load(saved.state, saved.filename || 'campaign.json'); if (!dirty) message('Restored locally saved campaign.'); } } catch (err) { message('Could not restore browser save: ' + err.message + '. Load a JSON backup to continue.', 'error'); }
+try { const raw = CampaignCore.getItem(STORAGE_KEY); if (raw) { const saved = JSON.parse(raw); load(saved.state, saved.filename || 'campaign.json'); if (!dirty) message('Restored locally saved campaign.'); } } catch (err) { CampaignCore.blockWrites(STORAGE_KEY); message('Could not restore browser save: ' + err.message + '. Load a JSON backup to continue.', 'error'); }
 
 CampaignViews.attach("campaignTracker");

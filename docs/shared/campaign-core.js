@@ -14,6 +14,25 @@ const validationMode=new URLSearchParams(root.location?.search||'').get('campaig
 const storage=()=>root.localStorage, generation=()=>storage().getItem(pointer)||'initial';
 const key=(g,id)=>prefix+g+'.'+id, baseline=new Map();
 const domainFor=k=>ids.find(id=>registry[id].key===k);
+// Convert recognized legacy tracker data before current-schema checks.
+function migrateTracker(s,copy=true){
+ requireThat(object(s),'Invalid campaign tracker data.');
+ requireThat(s.version===undefined||[1,2,3].includes(s.version),'Unsupported campaign tracker version.');
+ if(copy)s=clone(s);
+  // Accept the previous application format as well as the new ID-based format.
+  if (Array.isArray(s.trackers) && !s.sessions && Array.isArray(s.clues)) {
+    const old = s; const sid = String(old.session ?? '1');
+    s = { ...old, activeSession: sid, trackers: old.trackers.map((t, i) => ({ ...t, id: `tracker-${i + 1}`, min: 0, max: t.statuses.length - 1, level: old.levels?.[i] ?? t.start })), sessions: [{ id: sid, title: old.campaign?.subtitle || `Session ${sid}`, discoveryTitle: old.campaign?.discoveryTitle, clues: old.clues.map((text, i) => ({ id: `clue-${i + 1}`, text, done: old.checks?.[i] ?? false })), notes: (old.noteFields || []).map((label, i) => ({ id: `note-${i + 1}`, label, text: old.notes?.[i] ?? '' })) }], history: (old.history || []).map(h => ({ trackerId: `tracker-${h.i + 1}`, trackerName: old.trackers[h.i]?.name, from: h.from, to: h.to, reason: h.reason, sessionId: String(h.session ?? sid), time: h.time || '' })) };
+    for (const k of ['levels', 'clues', 'checks', 'noteFields', 'notes', 'session']) delete s[k];
+  }
+ if(Array.isArray(s.sessions)&&Array.isArray(s.trackers)){
+  s.history??=[];s.version=3;
+ }
+ return s;
+}
+function migrated(id,d){return shape(id,id==='campaignTracker'?migrateTracker(d):d);}
+const blocked=new Set();
+function blockWrites(k){const id=domainFor(k);if(id)blocked.add(id);}
 function shape(id,d){requireThat(ids.includes(id)&&object(d),'Invalid application data: '+id);
  if(registry[id].schema)requireThat(d.schema===registry[id].schema&&d.version===1&&Array.isArray(d.characters),'Incompatible '+registry[id].label+' data.');
  if(id==='characterCommand')requireThat(typeof d.session==='string'&&Array.isArray(d.history),'Invalid character history/session.');
@@ -24,23 +43,25 @@ function shape(id,d){requireThat(ids.includes(id)&&object(d),'Invalid applicatio
 }
 function readEntry(id,g=generation()){
  requireThat(ids.includes(id),'Unknown domain.');const raw=storage().getItem(key(g,id));
- if(raw!==null){const e=JSON.parse(raw);requireThat(object(e)&&object(e.data),'Invalid shared storage entry.');shape(id,e.data);return {entry:e,token:raw};}
+ if(raw!==null){const e=JSON.parse(raw);requireThat(object(e)&&object(e.data),'Invalid shared storage entry.');e.data=migrated(id,e.data);return {entry:e,token:raw};}
  // Only the initial generation may fall back to pre-upgrade saves. Never mutate them.
  if(g!=='initial')return {entry:null,token:null};
  const legacy=storage().getItem(registry[id].key);if(legacy===null)return {entry:null,token:null};
- const d=JSON.parse(legacy), tracker=id==='campaignTracker';const data=tracker?d.state:d;
- // Tracker's native validator can migrate older state; legacy v3 is expected here.
- shape(id,data);return {entry:{data,filename:tracker?d.filename:undefined,savedAt:tracker?d.savedAt:null},token:'legacy:'+legacy};
+ const d=JSON.parse(legacy), tracker=id==='campaignTracker';const data=migrated(id,tracker?d.state:d);
+ // Native validation still runs when the application opens or a backup is restored.
+ return {entry:{data,filename:tracker?d.filename:undefined,savedAt:tracker?d.savedAt:null},token:'legacy:'+legacy};
 }
 function read(id){if(validationMode)return null;const e=readEntry(id).entry;return e?clone(e.data):null;}
 function getItem(k){const id=domainFor(k);requireThat(id,'Unknown application storage key.');if(validationMode)return null;
- const g=generation(),r=readEntry(id,g);baseline.set(id,{g,token:r.token});if(!r.entry)return null;
+ const g=generation();let r;try{r=readEntry(id,g);}catch(e){blocked.add(id);throw e;}baseline.set(id,{g,token:r.token});if(!r.entry)return null;
  return JSON.stringify(id==='campaignTracker'?{filename:r.entry.filename||'campaign.json',state:r.entry.data,savedAt:r.entry.savedAt}:r.entry.data);
 }
 function setItem(k,raw){const id=domainFor(k);requireThat(id,'Unknown application storage key.');if(validationMode)return;
- const g=generation(),r=readEntry(id,g),old=baseline.get(id);requireThat(!old||(old.g===g&&old.token===r.token),'Another tab or a campaign restore changed this application. Export your unsaved work, then reload.');
+ requireThat(!blocked.has(id),'Saved data failed validation. Autosave blocked; restore a valid backup through the launcher and reload.');
+ const g=generation(),r=readEntry(id,g),old=baseline.get(id);requireThat(old?(old.g===g&&old.token===r.token):!r.entry,'Another tab or a campaign restore changed this application. Export your unsaved work, then reload.');
  const payload=JSON.parse(raw),tracker=id==='campaignTracker',data=shape(id,tracker?payload.state:payload);
  const entry={data,savedAt:new Date().toISOString(),...(tracker?{filename:payload.filename||'campaign.json'}:{})}, serialized=JSON.stringify(entry);
+ requireThat(generation()===g&&readEntry(id,g).token===r.token,'Another tab changed this application. Reload before saving.');
  storage().setItem(key(g,id),serialized);baseline.set(id,{g,token:serialized});
  root.dispatchEvent?.(new Event('traveller-campaign-change'));
 }
@@ -49,9 +70,9 @@ function snapshot(){const g=generation(), applications={}, savedAt={}, filenames
  const t=applications.campaignTracker,r=applications.resourceCommand,c=applications.characterCommand;
  return {schema:'traveller-command',version:1,metadata:{exportedAt:new Date().toISOString(),campaign:r?.settings?.name||t?.campaign?.title||'Traveller Campaign',session:sessionLabel(t)||c?.session||r?.settings?.session||'',currency:'GU',technologyLevel:r?.settings?.tl??10,savedAt,filenames},applications};}
 function sessionLabel(t=read('campaignTracker')){return t?.sessions?.find(s=>s.id===t.activeSession)?.title||'';}
-function identify(d){if(!object(d))throw Error('Invalid JSON root.');if(d.schema==='traveller-command'){requireThat(d.version===1&&object(d.applications),'Unsupported unified backup.');requireThat(Object.keys(d.applications).every(k=>ids.includes(k)),'Unknown application in backup.');for(const [id,data] of Object.entries(d.applications))shape(id,data);return clone(d);}
+function identify(d){if(!object(d))throw Error('Invalid JSON root.');if(d.schema==='traveller-command'){requireThat(d.version===1&&object(d.applications),'Unsupported unified backup.');requireThat(Object.keys(d.applications).every(k=>ids.includes(k)),'Unknown application in backup.');const b=clone(d);for(const [id,data] of Object.entries(b.applications))b.applications[id]=migrated(id,data);return b;}
  let id=ids.find(k=>registry[k].schema&&registry[k].schema===d.schema);if(!id&&Array.isArray(d.accounts))id='resourceCommand';if(!id&&Array.isArray(d.trackers))id='campaignTracker';if(!id&&d.state&&Array.isArray(d.state.trackers)){const b=identify(d.state);b.metadata.filenames={campaignTracker:d.filename||'campaign.json'};return b;}
- requireThat(id,'Unrecognized application backup. Use full application backups, not single character exports.');shape(id,d);return {schema:'traveller-command',version:1,metadata:{},applications:{[id]:clone(d)}};
+ requireThat(id,'Unrecognized application backup. Use full application backups, not single character exports.');return {schema:'traveller-command',version:1,metadata:{},applications:{[id]:clone(migrated(id,d))}};
 }
 // One pointer switch publishes a fully staged restore. Other tabs must reload.
 function restore(backup,selected=Object.keys(backup.applications),expected=null){requireThat(!validationMode,'Read-only validation context.');const b=identify(backup),g=generation();requireThat(selected.length&&new Set(selected).size===selected.length&&selected.every(id=>Object.hasOwn(b.applications,id)),'Select available applications to restore.');
@@ -69,5 +90,5 @@ function syncNpcs(d,foundry=read('characterFoundry')){if(!foundry)return false;l
  const fields={name:c.name,occupation:c.role||'',affiliation:c.faction||'',location:c.location||'',status:c.archived?'Archived':c.status||'Active'};for(const [k,v] of Object.entries(fields))if(n[k]!==v){n[k]=v;changed=true;}}
  return changed;}
 function isChange(e,id){return e.key===null||e.key===pointer||e.key===registry[id]?.key||e.key===key(generation(),id);}
-root.CampaignCore={registry,ids,shape,read,getItem,setItem,migrateItem,snapshot,identify,restore,balance,accountMatch,syncNpcs,sessionLabel,isChange,validationMode};
+root.CampaignCore={registry,ids,shape,migrateTracker,blockWrites,read,getItem,setItem,migrateItem,snapshot,identify,restore,balance,accountMatch,syncNpcs,sessionLabel,isChange,validationMode};
 })(globalThis);

@@ -31,3 +31,5 @@ require("./combat-loadout-tests.js");
 require("./dossier-equipment-tests.js");
 
 require('./equipment-catalogue-tests.js');
+
+require('node:child_process').execFileSync(process.execPath,[require('node:path').join(__dirname,'reliability-tests.js')],{stdio:'inherit'});

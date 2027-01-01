@@ -33,3 +33,13 @@ Validation: all JavaScript passed syntax checks; the existing transfer and Lifep
 - Replaced `http-server` with a loopback-only Node HTTP server outside `docs/`; retained `npm start` and port 3000 by default.
 - Added configurable local port, cache-free static serving, `npm run dev`, and an aggregate `npm test` command including HTTP tests.
 - Removed external npm dependencies and fixed host-specific backup validation guidance. No campaign schemas, storage keys or game mechanics changed.
+
+## v2.4.1 — Reliability
+
+- Catalogue links fill blank/missing statistics while retaining explicit existing values.
+- Combat calculations recheck linked accessory compatibility, exclude incompatible modifiers, and flag missing definitions; incompatible Expert hosts are excluded. Installed physical accessory mass is still counted even when its mechanical modifiers are disabled.
+- Known accessory mass is counted even when base mass is unresolved.
+- Resource Command validates and persists candidate changes before replacing live state or reporting success.
+- Legacy Campaign Tracker formats are migrated before shared backup shape validation. Native validation remains required.
+- Guard against overwriting invalid saved data; require a current baseline for writes to existing records and recheck before saving. These checks are not atomic; IndexedDB remains a future release.
+- Added dependency-free reliability regression tests. No private catalogue or campaign data included.

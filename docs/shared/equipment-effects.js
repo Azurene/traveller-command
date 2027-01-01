@@ -54,38 +54,38 @@ function wornQuantity(e){const m=mechanics(e);if(!carried(e)||!armour(e))return 
 function powered(e){return armour(e)&&carried(e)&&e.inventory?.condition==='Serviceable'&&mechanics(e).activation==='Active'&&(mechanics(e).poweredSupport===true||/\bbattle\s*dress\b/i.test(e.item));}
 function loadRow(e,previewWorn){const {unit,mode:massMode}=massInfo(e.inventory?.stats?.mass),isCarried=carried(e),isArmour=armour(e),worn=isCarried&&isArmour?(previewWorn===undefined?wornQuantity(e):Math.max(0,Math.min(e.qty,previewWorn))):0,ratio=powered(e)?0:.25;
  const att=Combat.attachmentMass(e,massInfo), full=unit===null?null:(unit+att.unit)*e.qty, wornUnit=unit===null?null:(unit+att.unit)*ratio;
- return {id:e.id,name:e.item,qty:e.qty,unit:unit===null?null:unit+att.unit,massMode,full,wornUnit,worn,isArmour,isCarried,ratio,attachmentUnknown:att.unknown,attachmentMass:att.unit,availability:e.availability,container:mechanics(e).container||e.location||'',mass:!isCarried?0:unit===null?null:(massMode==='negligible'?((e.qty-worn)+ratio*worn)/10:unit*((e.qty-worn)+ratio*worn))+att.unit*((e.qty-worn)+ratio*worn)};}
+ return {id:e.id,name:e.item,qty:e.qty,unit:unit===null?null:unit+att.unit,massMode,full,wornUnit,worn,isArmour,isCarried,ratio,attachmentUnknown:att.unknown,attachmentMass:att.unit,availability:e.availability,container:mechanics(e).container||e.location||'',mass:!isCarried?0:unit===null?(att.unit?att.unit*((e.qty-worn)+ratio*worn):null):(massMode==='negligible'?((e.qty-worn)+ratio*worn)/10:unit*((e.qty-worn)+ratio*worn))+att.unit*((e.qty-worn)+ratio*worn)};}
 function skillLabel(s,p){return s+(p?' ('+p+')':'');}
 function matches(target,s,p){return norm(target)===norm(skillLabel(s,p));}
 function strongest(values){return Math.max(0,...values)+Math.min(0,...values);}
-function calculate(c,items=[]){
+function calculate(c,items=[],catalogue=root.MasterCatalogue?.all?.()||[]){
  const warnings=[],sources=[],hosts=new Map(),expertRows=[],effects=[],effective={...c.current};
  const validItems=items.filter(e=>{try{validate(mechanics(e));return true;}catch(err){warnings.push(e.item+': '+err.message);return false;}});
- for(const e of validItems){const m=mechanics(e);if(m.activation!=='Inactive'&&!ready(e))warnings.push(e.item+': '+reason(e)+'. Effects disabled.');if(!ready(e))continue;
+ for(const e of validItems){const m=mechanics(e);const modified=Combat.effective(e,catalogue);warnings.push(...modified.warnings.map(w=>e.item+': '+w));if(m.activation!=='Inactive'&&!ready(e))warnings.push(e.item+': '+reason(e)+'. Effects disabled.');if(!ready(e))continue;
   if(m.hostCapacity>0&&['Installed','Active'].includes(m.activation))hosts.set(e.id,{id:e.id,name:e.item,capacity:m.hostCapacity,used:0,programs:[]});
   for(const [index,f] of m.effects.entries()){
    if(armour(e)&&wornQuantity(e)===0&&['protection','radiation'].includes(f.kind))continue;
    if(armour(e)&&m.poweredSupport&&f.kind==='attribute'&&(m.activation!=='Active'||wornQuantity(e)===0))continue;
    if(Combat.weapon(e)&&Combat.config(e).readiness!=='Unspecified'&&!Combat.usable(e,validItems))continue;
    const row={...f,item:e.item,itemId:e.id,id:e.id+':'+index};
-   if(armour(e)&&['protection','radiation'].includes(f.kind)&&m.effects.find(x=>x.kind===f.kind)===f)row.value=Math.max(0,f.value+(Combat.effective(e).adjustments[f.kind]||0));
+   if(armour(e)&&['protection','radiation'].includes(f.kind)&&m.effects.find(x=>x.kind===f.kind)===f)row.value=Math.max(0,f.value+(modified.adjustments[f.kind]||0));
    if(f.kind==='expert'){if(m.activation!=='Active'){warnings.push(e.item+': Expert program must be Active.');continue;}expertRows.push({...row,hostId:m.hostId});}else effects.push(row);
   }
   if(armour(e)&&wornQuantity(e)>0&&['Equipped','Active'].includes(m.activation))for(const kind of ['protection','radiation']){
    if(m.effects.some(f=>f.kind===kind))continue;
-   const n=numberStat(Combat.effective(e).stats[kind]);if(n!==null&&Number.isInteger(n))effects.push({kind,value:n,item:e.item,itemId:e.id,stack:false,note:'Recorded armour statistic',target:''});
+   const n=numberStat(modified.stats[kind]);if(n!==null&&Number.isInteger(n))effects.push({kind,value:n,item:e.item,itemId:e.id,stack:false,note:'Recorded armour statistic',target:''});
   }
  }
- for(const e of validItems.filter(Combat.weapon))effects.push(...Combat.conditional(e,validItems));
- for(const p of expertRows){const h=hosts.get(p.hostId);if(!h||p.hostId===p.itemId){warnings.push(p.item+': No eligible installed/active host.');continue;}h.used+=p.value;h.programs.push(p);}
+ for(const e of validItems.filter(Combat.weapon))effects.push(...Combat.conditional(e,validItems,catalogue));
+ for(const p of expertRows){const h=hosts.get(p.hostId);if(!h||p.hostId===p.itemId){warnings.push(p.item+': No eligible installed/active host.');continue;}const program=validItems.find(e=>e.id===p.itemId),host=validItems.find(e=>e.id===p.hostId);if(root.MasterCatalogue?.hostCompatibility(program,host,catalogue)==='Incompatible'){warnings.push(p.item+': Incompatible catalogue host; Expert benefits disabled.');continue;}h.used+=p.value;h.programs.push(p);}
  for(const h of hosts.values()){if(h.used>h.capacity){warnings.push(h.name+': Bandwidth '+h.used+'/'+h.capacity+' exceeded. All Expert programs on this host are disabled.');continue;}effects.push(...h.programs);}
  for(const a of attributes){const list=effects.filter(e=>e.kind==='attribute'&&e.target===a);effective[a]=Math.max(0,Math.min(99,c.current[a]+strongest(list.map(e=>e.value))));if(list.length)sources.push(...list);}
  const layers={};for(const k of ['protection','radiation']){const list=effects.filter(e=>e.kind===k);const ordinary=list.filter(e=>!e.stack),stacked=list.filter(e=>e.stack);layers[k]={value:Math.max(0,...ordinary.map(e=>e.value))+stacked.reduce((n,e)=>n+e.value,0),sources:list};if(ordinary.length>1)warnings.push('Multiple '+k+' sources: only highest non-stacking value used. Confirm layering.');}
  const loadRows=items.filter(owned).map(e=>loadRow(e));
- const mass=sumMass(loadRows.map(r=>r.mass)),unknown=loadRows.filter(r=>r.isCarried&&(r.mass===null||r.attachmentUnknown.length)).map(r=>r.name+(r.attachmentUnknown.length?' (attachment mass: '+r.attachmentUnknown.join(', ')+')':''));
+ const mass=sumMass(loadRows.map(r=>r.mass)),unknown=loadRows.filter(r=>r.isCarried&&(r.unit===null||r.attachmentUnknown.length)).map(r=>r.name+(r.attachmentUnknown.length?' (attachment mass: '+r.attachmentUnknown.join(', ')+')':''));
  const athletics=['Strength','Endurance'].reduce((n,p)=>n+Math.max(0,...(c.skills||[]).filter(s=>s.skill==='Athletics'&&s.specialty===p).map(s=>s.level)),0);
  const limit=Math.max(0,effective.STR+effective.END+athletics+strongest(effects.filter(e=>e.kind==='carry').map(e=>e.value)));
- return {effective,effects,sources,layers,hosts:[...hosts.values()],warnings,mass,unknown,limit,items,loadRows};
+ return {catalogue,effective,effects,sources,layers,hosts:[...hosts.values()],warnings,mass,unknown,limit,items,loadRows};
 }
 function check(model,{skill, specialty='',attribute,learned,baseSkillDM,conditionalId=''}){
  let sd=baseSkillDM,source='';const applicable=[];
@@ -100,7 +100,7 @@ function check(model,{skill, specialty='',attribute,learned,baseSkillDM,conditio
  const chosen=conditional.find(e=>e.id===conditionalId);const ad=attribute==='None'?0:dm(model.effective[attribute]);
  return {skillDM:sd,attributeDM:ad,conditionalDM:chosen?.value||0,source,conditional,chosen};
 }
-function forCharacter(c){try{const core=root.CampaignCore,r=core.read('resourceCommand'),match=core.accountMatch(c,r);const model=calculate(c,match.account?r.equipment.filter(e=>e.owner===match.account.id):[]);model.link=match.method;model.loadKnown=!!match.account;if(!match.account)model.warnings.push('No unique resource account. Link it in Resource Command.');return model;}catch(e){const m=calculate(c);m.loadKnown=false;m.warnings.push('Equipment unavailable: '+e.message);return m;}}
+function forCharacter(c){try{const core=root.CampaignCore,r=core.read('resourceCommand'),match=core.accountMatch(c,r);const model=calculate(c,match.account?r.equipment.filter(e=>e.owner===match.account.id):[],r?.catalogue||[]);model.link=match.method;model.loadKnown=!!match.account;if(!match.account)model.warnings.push('No unique resource account. Link it in Resource Command.');return model;}catch(e){const m=calculate(c,[],[]);m.loadKnown=false;m.warnings.push('Equipment unavailable: '+e.message);return m;}}
 function describe(f){return kinds[f.kind]+(f.target?' · '+f.target:'')+' · '+(f.kind==='expert'?f.value+' bandwidth':sign(f.value))+(f.stack?' · additive layer':'')+(f.note?' · '+f.note:'');}
 function panel(c,model=forCharacter(c)){
  const items=model.items.filter(owned), weapons=items.filter(e=>e.inventory?.stats?.damage||norm(e.category)==='weapon'||norm(e.category)==='blade');
