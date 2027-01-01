@@ -1,5 +1,7 @@
 # Traveller Campaign Toolkit
 
+> **v3.1.2:** [Core Rules Corrections](shared/CORE_RULES.md) — armour, software, training and Lifepath fixes.
+
 > **v3.1.1 integration:** See [Campaign Integration Foundation](shared/INTEGRATION.md) for coordinated transactions, event history, integrity diagnostics and CI. No database migration required.
 
 > **v3.1 stabilization:** See [Database health, recovery and privacy checks](shared/STABILIZATION.md). Existing IndexedDB databases do not need another migration.

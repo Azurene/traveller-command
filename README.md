@@ -1,5 +1,7 @@
 # traveller-command
 
+> **v3.1.2:** [Core Rules Corrections](docs/shared/CORE_RULES.md) — armour, software, training and Lifepath fixes.
+
 > **v3.1.1 integration:** See [Campaign Integration Foundation](docs/shared/INTEGRATION.md) for coordinated transactions, event history, integrity diagnostics and CI. No database migration required.
 
 > **v3.1 stabilization:** See [Database health, recovery and privacy checks](docs/shared/STABILIZATION.md). Existing IndexedDB databases do not need another migration.

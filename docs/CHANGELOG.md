@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.1.2 — Core Rules Corrections
+
+- Correct first-career training and Gambler cash benefit eligibility.
+- Apply armour proficiency, typed protection and software interface/processing requirements.
+- Use effective characteristics for Study Period checks; support explicit catalogue replacement.
+- Add page-referenced regression tests and private catalogue update instructions.
+
 ## 3.1.1 — Campaign Integration Foundation
 
 - Atomic multi-domain transaction API with full application validation, captured read dependencies and new-reference error checks.

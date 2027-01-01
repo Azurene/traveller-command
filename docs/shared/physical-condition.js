@@ -33,7 +33,7 @@ function derive(p=blank()){validate(p);const s={awake:0,heavy:0,melee:0,fatigued
  }}return s;
 }
 function loadStatus(model){if(root.EquipmentEffects.exceedsMass(model.mass,model.limit*2))return 'Over maximum';if(root.EquipmentEffects.exceedsMass(model.mass,model.limit))return 'Encumbered';if(model.unknown.length||model.loadKnown===false)return 'Incomplete';return 'Unencumbered';}
-function penalties(model,s,{physical=false,skillCheck=true}={}){const encumbrance=physical&&root.EquipmentEffects.exceedsMass(model.mass,model.limit)?-2:0,fatigue=s.fatigued?-2:0,gravity=skillCheck&&s.gravityRemaining>0&&(gravityBand(s.gravity)==='High'||gravityBand(s.gravity)==='Low'&&physical)?-1:0;return {encumbrance,fatigue,gravity,total:encumbrance+fatigue+gravity};}
+function penalties(model,s,{physical=false,skillCheck=true}={}){const encumbrance=physical&&root.EquipmentEffects.exceedsMass(model.mass,model.limit)?-2:0,fatigue=s.fatigued?-2:0,gravity=skillCheck&&s.gravityRemaining>0&&(gravityBand(s.gravity)==='High'||gravityBand(s.gravity)==='Low'&&physical)?-1:0;const armour=model.armourPenalty||0;return {encumbrance,fatigue,gravity,armour,total:encumbrance+fatigue+gravity+armour};}
 function clockRef(e){return e.id?'id:'+e.id:JSON.stringify([e.recordedAt??'',e.sessionId??'',e.previousElapsed,e.seconds,e.reason]);}
 function clockOptions(p,tracker){const used=new Set(p.events.filter(e=>e.kind==='activity'&&e.clockRef).map(e=>e.clockRef));return (tracker?.clock?.history||[]).filter(e=>natural(e.seconds)&&e.seconds>0&&!used.has(clockRef(e))).reverse();}
 function missingClockRefs(p,tracker){const refs=new Set((tracker?.clock?.history||[]).map(clockRef));return p.events.filter(e=>e.kind==='activity'&&e.clockRef&&!refs.has(e.clockRef));}

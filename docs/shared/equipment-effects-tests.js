@@ -10,6 +10,7 @@ const armour=item('armour','Equipped');armour.category='Armour';armour.inventory
 const armour2=item('armour2','Equipped',[fx('protection','',5)]),layer=item('layer','Installed',[fx('protection','',2,'Approved layer',true)]);
 m=E.calculate(c,[armour,armour2,layer]);assert.equal(m.layers.protection.value,10);assert.equal(m.layers.radiation.value,60);assert.equal(m.mass,5);assert.ok(m.warnings.length);
 const host=item('host','Installed',[],{hostCapacity:2});const expert=item('expert','Active',[fx('expert','Admin',1)],{hostId:'host'});const remote=item('remote','Active',[fx('expert','Electronics (Remote Ops)',2)],{hostId:'host'});
+host.inventory.stats.hostInterface='built-in';
 const query={skill:'Admin',attribute:'EDU',learned:-1,baseSkillDM:-3};m=E.calculate(c,[host,expert]);assert.equal(E.check(m,query).skillDM,0);assert.equal(E.check(m,{...query,learned:0,baseSkillDM:0}).skillDM,1);assert.equal(E.check(m,{...query,attribute:'DEX'}).skillDM,-3);
 m=E.calculate(c,[host,expert,remote]);assert.equal(m.hosts[0].used,3);assert.equal(E.check(m,query).skillDM,-3);assert.ok(m.warnings.some(x=>x.includes('exceeded')));
 assert.equal(E.check(E.calculate(c,[expert]),query).skillDM,-3);host.inventory.mechanics.hostCapacity=4;m=E.calculate(c,[host,expert,remote]);assert.equal(E.check(m,{skill:'Electronics',specialty:'Remote Ops',attribute:'INT',learned:-1,baseSkillDM:-3}).skillDM,1);assert.equal(E.check(m,{skill:'Electronics',specialty:'Computers',attribute:'INT',learned:-1,baseSkillDM:-3}).skillDM,-3);
