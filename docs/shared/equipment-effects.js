@@ -65,6 +65,7 @@ function calculate(c,items=[]){
   if(m.hostCapacity>0&&['Installed','Active'].includes(m.activation))hosts.set(e.id,{id:e.id,name:e.item,capacity:m.hostCapacity,used:0,programs:[]});
   for(const [index,f] of m.effects.entries()){
    if(armour(e)&&wornQuantity(e)===0&&['protection','radiation'].includes(f.kind))continue;
+   if(armour(e)&&m.poweredSupport&&f.kind==='attribute'&&(m.activation!=='Active'||wornQuantity(e)===0))continue;
    if(Combat.weapon(e)&&Combat.config(e).readiness!=='Unspecified'&&!Combat.usable(e,validItems))continue;
    const row={...f,item:e.item,itemId:e.id,id:e.id+':'+index};
    if(armour(e)&&['protection','radiation'].includes(f.kind)&&m.effects.find(x=>x.kind===f.kind)===f)row.value=Math.max(0,f.value+(Combat.effective(e).adjustments[f.kind]||0));

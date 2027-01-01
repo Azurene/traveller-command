@@ -22,3 +22,6 @@ body.dossier-editor-only dialog::backdrop { background:var(--panel); backdrop-fi
 body.dossier-editor-only .dialog-actions { position:sticky; bottom:0; background:var(--panel); padding:12px 0 4px; border-top:1px solid var(--line); }
 body.dossier-editor-only .dialog-head { flex-wrap:wrap; }
 @media(max-width:650px) { #dossierEquipmentDialog { padding:8px; } #dossierEquipmentFrame { height:75vh; } body.dossier-editor-only dialog { padding:10px; } }
+
+[data-catalogue-results]{max-height:50vh;overflow:auto;display:grid;gap:8px;margin:12px 0;}
+[data-catalogue-results] summary{cursor:pointer;}

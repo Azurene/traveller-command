@@ -29,3 +29,5 @@ require("./combat-loadout-tests.js");
 
 // Dossier equipment editing guard regression tests.
 require("./dossier-equipment-tests.js");
+
+require('./equipment-catalogue-tests.js');
