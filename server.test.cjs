@@ -29,7 +29,7 @@ async function listen(t, root) {
 
 test('serves launcher, all five applications and shared assets', async t => {
     const request = await listen(t);
-    for (const url of ['/', '/Traveller_Character_App/', '/Traveller_Resource_App/', '/Campaign_Tracker_Autosave/', '/Traveller_Character_Foundry/', '/Traveller_Lifepath/', '/Traveller_Character_App/index.html?campaignValidate=1', '/shared/database-health.html', '/shared/indexeddb-check.html']) {
+    for (const url of ['/', '/Campaign_Dashboard/', '/Traveller_Character_App/', '/Traveller_Resource_App/', '/Campaign_Tracker_Autosave/', '/Traveller_Character_Foundry/', '/Traveller_Lifepath/', '/Traveller_Character_App/index.html?campaignValidate=1', '/shared/database-health.html', '/shared/indexeddb-check.html']) {
         const res = await request(url);
         assert.equal(res.status, 200, url);
         assert.match(res.headers['content-type'], /^text\/html/);

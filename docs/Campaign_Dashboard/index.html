@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Traveller | Referee Campaign Dashboard</title>
+  <link rel="stylesheet" href="../shared/ui-base.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../shared/ui-components.css">
+  <script src="../shared/traveller-ui.js"></script>
+</head>
+<body>
+  <a class="tc-skip-link" href="#main-content">Skip to main content</a>
+  <div class="suite-nav" role="navigation" aria-label="Suite navigation"><a href="../index.html">&larr; All applications</a><span>Traveller campaign toolkit</span></div>
+  <main id="main-content" tabindex="-1">
+    <header class="dashboard-head">
+      <div><div class="eyebrow">REFEREE / LIVE CAMPAIGN</div><h1 id="campaignTitle">Campaign Dashboard</h1><p id="campaignSubtitle">Reading local campaign data…</p></div>
+      <div class="actions"><button type="button" class="secondary" id="refreshDashboard">Refresh</button><a class="secondary button-link" href="../shared/campaign-integrity.html">Integrity &amp; events</a></div>
+    </header>
+    <div id="dashboardNotice" role="status" aria-live="polite"></div>
+    <div id="dashboardContent"></div>
+    <footer>TRAVELLER / REFEREE CAMPAIGN DASHBOARD <span>LOCAL DATA · READ-ONLY OVERVIEW</span></footer>
+  </main>
+  <script src="../shared/traveller-utils.js"></script>
+  <script src="../shared/campaign-storage.js"></script>
+  <script src="../shared/campaign-schema.js"></script>
+  <script src="../shared/campaign-core.js"></script>
+  <script src="../shared/campaign-indexeddb.js"></script>
+  <script src="../shared/campaign-entities.js"></script>
+  <script src="../shared/campaign-database-core.js"></script>
+  <script src="../shared/campaign-bootstrap.js"></script>
+  <script type="application/x-traveller-script" data-tc-src="app.js"></script>
+</body>
+</html>
