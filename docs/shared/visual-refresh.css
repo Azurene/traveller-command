@@ -1,0 +1,106 @@
+/* Suite-wide visual refresh. Loaded last so app-specific layouts remain intact. */
+:root {
+  --tc-bg: #0b121a;
+  --tc-bg-raised: #101d28;
+  --tc-panel-raised: #192d3c;
+  --tc-line-strong: #3a5b70;
+  --tc-shadow: 0 16px 42px rgba(0, 0, 0, .18);
+}
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(circle at 92% -8%, rgba(51, 112, 121, .26), transparent 34rem), linear-gradient(180deg, #101d28 0, var(--tc-bg) 24rem);
+}
+
+main { min-width: 0; }
+
+.suite-nav {
+  min-height: 44px;
+  padding-block: 10px;
+  background: rgba(13, 25, 35, .92);
+  backdrop-filter: blur(10px);
+}
+
+button, input, select, textarea {
+  border-color: var(--tc-line-strong);
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+
+button { min-height: 40px; background: #172b3a; }
+button:hover:not(:disabled) { border-color: var(--tc-accent); background: #244458; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--tc-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(163, 241, 229, .12);
+}
+button.primary, button.active {
+  background: linear-gradient(135deg, #286275, #244e62);
+  border-color: #6fb9bd;
+  color: #f2fffd;
+}
+
+.panel, .metric, .stat, .result, .card, .core-manager { box-shadow: var(--tc-shadow); }
+.panel, .metric, .stat, .result {
+  background: linear-gradient(145deg, rgba(25, 45, 60, .98), rgba(20, 36, 50, .98));
+  border-color: var(--tc-line);
+}
+
+.top, body > header {
+  background: linear-gradient(100deg, rgba(16, 29, 40, .94), rgba(20, 36, 50, .78));
+  border-bottom-color: var(--tc-line);
+}
+.top h1, body > header h1 { font-weight: 760; letter-spacing: -.035em; }
+.top p, body > header p { color: var(--tc-muted); }
+.eyebrow, .phase { color: var(--tc-accent); }
+
+.sidebar { background: rgba(13, 25, 35, .72); border-color: var(--tc-line); }
+.sidebar nav button { border-color: transparent; background: transparent; color: var(--tc-muted); }
+.sidebar nav button:hover, .sidebar nav button.active, .sidebar nav button[aria-current="page"] {
+  background: rgba(130, 210, 196, .1);
+  border-color: rgba(130, 210, 196, .38);
+  color: var(--tc-ink);
+}
+
+.library-item, .rosteritem { background: #142332; border-color: var(--tc-line); }
+.library-item:hover, .rosteritem:hover, .library-item.active, .rosteritem.selected {
+  background: #1b3942;
+  border-color: var(--tc-accent);
+}
+
+.tabs button, .character-tabs button { background: #172b3a; border-color: var(--tc-line); }
+.tabs button.active, .tabs button[aria-selected="true"], .character-tabs button.active {
+  background: rgba(130, 210, 196, .12);
+  border-color: var(--tc-accent);
+  color: var(--tc-accent);
+}
+
+.metrics, .statgrid, .stats { gap: 12px; }
+.metric strong, .stat strong, .score, .clock-value, .countdown-time { color: var(--tc-accent-strong, var(--tc-accent)); }
+
+.tablewrap, .table-wrap {
+  border: 1px solid var(--tc-line);
+  border-radius: 9px;
+  background: rgba(10, 21, 30, .42);
+}
+th { background: rgba(13, 27, 37, .72); }
+td, th { border-bottom-color: rgba(58, 91, 112, .62); }
+
+dialog, .tc-dialog {
+  background: linear-gradient(145deg, #1a3040, #142432);
+  border-color: var(--tc-line-strong);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .48);
+}
+dialog::backdrop, .tc-dialog::backdrop { background: rgba(3, 8, 16, .78); }
+
+label { color: var(--tc-muted); }
+input, select, textarea { background: #10202c; }
+footer { color: var(--tc-muted); border-top-color: var(--tc-line); }
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { border-right: 0; border-bottom: 1px solid var(--tc-line); }
+}
+@media (max-width: 650px) {
+  .top, body > header { align-items: flex-start; flex-direction: column; }
+  .fields, .fields.three, .form-grid, .grid, .grid.two { grid-template-columns: minmax(0, 1fr); }
+}

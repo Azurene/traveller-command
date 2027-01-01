@@ -1,0 +1,16 @@
+/* Keep dashboard status pills compact inside flex rows. */
+.dashboard-grid .list-row {
+  align-items: flex-start;
+}
+
+.dashboard-grid .list-row > .pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: fit-content;
+  min-height: 0;
+  height: auto;
+  line-height: 1.2;
+  writing-mode: horizontal-tb;
+  white-space: nowrap;
