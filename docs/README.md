@@ -1,6 +1,6 @@
 # Traveller Campaign Toolkit
 
-> **v3.1.4:** [Task & Dice Workspace](shared/TASK_WORKSPACE.md) — dedicated task checks, free dice, D66, party comparison, presets and explicit result recording.
+> **v3.1.4:** [Task & Dice Workspace](shared/TASK_WORKSPACE.md) and [coordinated character registration](shared/INTEGRATION.md) — dedicated task checks, free dice, D66, party comparison, presets, explicit result recording and atomic Lifepath registration.
 
 > **v3.1.3:** [Advanced Task Engine](shared/ADVANCED_TASKS.md) — Boon/Bane, probabilities, task chains, opposed checks and confirmed clock advancement.
 
