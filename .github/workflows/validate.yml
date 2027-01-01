@@ -1,0 +1,20 @@
+name: Validate Traveller Command
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate source and internal links
+        run: npm run test:static
+      - name: Run campaign regression and privacy tests
+        run: npm test

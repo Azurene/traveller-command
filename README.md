@@ -1,5 +1,7 @@
 # traveller-command
 
+> **v3.1.1 integration:** See [Campaign Integration Foundation](docs/shared/INTEGRATION.md) for coordinated transactions, event history, integrity diagnostics and CI. No database migration required.
+
 > **v3.1 stabilization:** See [Database health, recovery and privacy checks](docs/shared/STABILIZATION.md). Existing IndexedDB databases do not need another migration.
 
 > **v3.0 storage update:** IndexedDB is now authoritative after explicit migration. See [IndexedDB migration and recovery](docs/shared/INDEXEDDB.md) before upgrading. Older localStorage descriptions below describe historical releases.

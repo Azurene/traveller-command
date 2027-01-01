@@ -5,6 +5,7 @@ const S=root.CampaignSchema||(typeof require==='function'?require('./campaign-sc
 function inspect(rows){
  const m=I.meta(rows),metadataOK=!!(m&&m.id===I.META&&Number.isSafeInteger(m.epoch)&&m.epoch>=1&&Number.isSafeInteger(m.sequence)&&m.sequence>=m.epoch);
  const issues=[],domains=[],applications={},savedAt={},filenames={};
+ let eventHistory;try{eventHistory=I.eventLog(m);}catch{issues.push('Invalid campaign event history; raw export only for events.');}
  if(!metadataOK)issues.push('Missing or invalid database metadata.');
  for(const [id,row] of rows){if(id===I.META)continue;if(!S.ids.includes(id))issues.push('Unrecognized database record (included in raw recovery export).');}
  for(const id of S.ids){const row=rows.get(id);if(!row){domains.push({id,status:'Not saved'});continue;}
@@ -13,7 +14,7 @@ function inspect(rows){
   try{const data=S.migrated(id,row.data);applications[id]=structuredClone(data);savedAt[id]=typeof row.savedAt==='string'?row.savedAt:null;if(id==='campaignTracker'&&typeof row.filename==='string')filenames[id]=row.filename;domains.push({id,status:revisionOK?'Shape valid':'Shape valid; revision suspect',savedAt:savedAt[id],revision:row.revision});}
   catch{issues.push(S.registry[id].label+': data shape invalid.');domains.push({id,status:'Invalid data; raw export only'});}
  }
- return {metadataOK,epoch:metadataOK?m.epoch:null,sequence:metadataOK?m.sequence:null,issues,domains,backup:{schema:'traveller-command',version:1,metadata:{recoveryCandidate:true,exportedAt:new Date().toISOString(),savedAt,filenames},applications}};
+ return {metadataOK,epoch:metadataOK?m.epoch:null,sequence:metadataOK?m.sequence:null,issues,domains,backup:{schema:'traveller-command',version:1,metadata:{recoveryCandidate:true,exportedAt:new Date().toISOString(),savedAt,filenames,...(metadataOK&&!issues.length&&eventHistory?{campaignEvents:structuredClone(eventHistory),eventHistoryScope:'full'}:{})},applications}};
 }
 const api={inspect};if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}root.CampaignHealth=api;
 const $=id=>document.getElementById(id);if(!$('healthRefresh'))return;

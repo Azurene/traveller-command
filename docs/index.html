@@ -26,10 +26,10 @@
       <div class="eyebrow">REFEREE / SHARED CAMPAIGN</div><h2 id="backup-title">Campaign backup manager</h2>
       <p id="coreSummary">Reading local saves…</p><div id="coreExportRows" class="core-rows"></div>
       <button id="coreExport" class="primary" disabled>Export selected applications</button>
-      <hr><h3>Restore or consolidate backups</h3><p>Choose a unified backup or several individual application JSON backups. Missing applications are not erased.</p>
+      <hr><h3>Restore or consolidate backups</h3><p>Choose a unified backup or several individual application JSON backups. Missing applications are not erased. Full unified backups include Referee-only event history; selective exports omit it.</p>
       <input id="coreFiles" type="file" accept=".json,application/json" multiple aria-label="Choose campaign backup files">
       <div id="coreRestoreArea" hidden><div id="coreRestoreRows" class="core-rows"></div><button id="coreRestore" class="primary">Restore selected applications</button></div>
-      <p><a href="shared/database-health.html" target="_blank" rel="noopener">Database health &amp; recovery</a></p>
+      <p><a href="shared/database-health.html" target="_blank" rel="noopener">Database health &amp; recovery</a> · <a href="shared/campaign-integrity.html" target="_blank" rel="noopener">Campaign integrity &amp; event history</a></p>
       <p><a href="shared/indexeddb-check.html" target="_blank" rel="noopener">Run isolated IndexedDB browser diagnostic</a></p>
       <p id="coreMessage" role="status">Close other editing tabs before restoring. Keep private exports outside GitHub.</p>
     </section>
@@ -54,7 +54,7 @@
     <footer><span>TRAVELLER / CAMPAIGN TOOLKIT</span><span>Unofficial Referee utility &middot; No backend required</span></footer>
   </main>
   <script src="shared/traveller-utils.js"></script><script src="shared/traveller-rules.js"></script><script src="shared/campaign-storage.js"></script><script src="shared/campaign-schema.js"></script>
-<script src="shared/campaign-core.js"></script><script src="shared/campaign-indexeddb.js"></script><script src="shared/campaign-database-core.js"></script><script src="shared/campaign-bootstrap.js"></script>
+<script src="shared/campaign-core.js"></script><script src="shared/campaign-indexeddb.js"></script><script src="shared/campaign-entities.js"></script><script src="shared/campaign-database-core.js"></script><script src="shared/campaign-bootstrap.js"></script>
   <script type="application/x-traveller-script" data-tc-src="shared/campaign-backup.js"></script>
   <script type="application/x-traveller-script" data-tc-src="shared/release.js"></script>
 </body>

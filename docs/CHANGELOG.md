@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.1.1 — Campaign Integration Foundation
+
+- Atomic multi-domain transaction API with full application validation, captured read dependencies and new-reference error checks.
+- Referee-only campaign event history committed alongside successful saves and restores; optional full backup metadata, selective export isolation.
+- Typed entity registry, read-only integrity inspector and inspection-time diagnostics.
+- GitHub Actions validation, static source/link checks and integration regression tests; expanded isolated native database diagnostic.
+- Existing IndexedDB schema and private catalogue remain unchanged. No new dependencies.
+
 ## 3.1.0 — Database Stabilization
 
 - Read-only database health and recovery page, raw/candidate exports, optional persistent storage request.
