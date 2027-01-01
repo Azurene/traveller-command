@@ -5,6 +5,7 @@
 - Promoted the dedicated Task & Dice workspace from the `3.1.3+workspace.1` build to the numbered `3.1.4` release.
 - Added the workspace to the primary release documentation and launcher release identity.
 - Added atomic Lifepath registration from Character Command into Character Command and Resource Command, including stable links, benefit review records and duplicate protection.
+- Added a read-only Referee Campaign Dashboard for active session, time, trackers, countdowns, party, resources, events and integrity warnings.
 - Retained the existing IndexedDB schema, backup format, local-only storage model and dependency-free deployment.
 
 ## 3.1.3 — Advanced Task Engine

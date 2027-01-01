@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const UI=require('./traveller-ui.js');
 const docs=path.resolve(__dirname,'..');
-const folders=['','Traveller_Character_App','Traveller_Resource_App','Traveller_Character_Foundry','Traveller_Lifepath','Campaign_Tracker_Autosave'];
+const folders=['','Campaign_Dashboard','Traveller_Character_App','Traveller_Resource_App','Traveller_Character_Foundry','Traveller_Lifepath','Campaign_Tracker_Autosave'];
 function element(){const attrs=new Map(),classes=new Set();return {attrs,classes,classList:{add:x=>classes.add(x),toggle(x,on){if(on)classes.add(x);else classes.delete(x);}},hasAttribute:x=>attrs.has(x),setAttribute:(k,v)=>attrs.set(k,v),removeAttribute:k=>attrs.delete(k)};}
 const buttons=[element(),element(),element()];UI.setCurrent(buttons,b=>b===buttons[1]);assert.equal(buttons[1].attrs.get('aria-current'),'page');assert(buttons[1].classes.has('active'));UI.setCurrent(buttons,b=>b===buttons[2]);assert(!buttons[1].attrs.has('aria-current'));assert(!buttons[1].classes.has('active'));assert.equal(buttons[2].attrs.get('aria-current'),'page');
 const dialog=element(),heading={id:''};dialog.querySelector=()=>heading;dialog.ownerDocument={getElementById:()=>null};UI.labelDialog(dialog);assert(dialog.classes.has('tc-dialog'));assert.equal(dialog.attrs.get('aria-labelledby'),heading.id);assert(heading.id.startsWith('tc-dialog-title-'));const named=element();named.setAttribute('aria-label','Existing');UI.labelDialog(named);assert.equal(named.attrs.get('aria-label'),'Existing');
