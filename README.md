@@ -1,5 +1,7 @@
 # traveller-command
 
+> **v3.1.4:** [Task & Dice Workspace](docs/shared/TASK_WORKSPACE.md) — dedicated task checks, free dice, D66, party comparison, presets and explicit result recording.
+
 > **v3.1.3:** [Advanced Task Engine](docs/shared/ADVANCED_TASKS.md) — Boon/Bane, probabilities, task chains, opposed checks and confirmed clock advancement.
 
 > **v3.1.2:** [Core Rules Corrections](docs/shared/CORE_RULES.md) — armour, software, training and Lifepath fixes.

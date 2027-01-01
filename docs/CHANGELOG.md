@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.1.4 — Task & Dice Workspace
+
+- Promoted the dedicated Task & Dice workspace from the `3.1.3+workspace.1` build to the numbered `3.1.4` release.
+- Added the workspace to the primary release documentation and launcher release identity.
+- Retained the existing IndexedDB schema, backup format, local-only storage model and dependency-free deployment.
+
 ## 3.1.3 — Advanced Task Engine
 
 - Shared dice, probability, Effect, opposed and task-chain rules (pp. 61–63).
