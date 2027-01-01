@@ -1,5 +1,7 @@
 # traveller-command
 
+> **v3.1.3:** [Advanced Task Engine](docs/shared/ADVANCED_TASKS.md) — Boon/Bane, probabilities, task chains, opposed checks and confirmed clock advancement.
+
 > **v3.1.2:** [Core Rules Corrections](docs/shared/CORE_RULES.md) — armour, software, training and Lifepath fixes.
 
 > **v3.1.1 integration:** See [Campaign Integration Foundation](docs/shared/INTEGRATION.md) for coordinated transactions, event history, integrity diagnostics and CI. No database migration required.

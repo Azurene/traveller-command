@@ -62,58 +62,8 @@ function advanceCampaignTime(seconds, reason) {
     $('clockReason').value.trim() ||
     'Time advanced';
 
-  const entry = {
-    id: globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),
-    type: 'advance',
-    seconds,
-    reason,
-    sessionId: state.activeSession,
-    previousElapsed: clock.elapsed,
-    previousCountdowns: JSON.parse(
-      JSON.stringify(clock.countdowns)
-    ),
-    recordedAt: new Date().toISOString(),
-    triggeredEvents: []
-  };
-
-  clock.elapsed += seconds;
-
-  for (const countdown of clock.countdowns) {
-
-    if (countdown.status !== 'active') continue;
-
-    countdown.remaining = Math.max(
-      0,
-      countdown.remaining - seconds
-    );
-
-    for (const threshold of countdown.thresholds) {
-
-      if (!threshold.triggered &&
-        countdown.remaining <= threshold.remaining) {
-
-        threshold.triggered = true;
-
-        entry.triggeredEvents.push({
-          countdown: countdown.name,
-          event: threshold.description
-        });
-      }
-    }
-
-    if (countdown.remaining === 0) {
-
-      countdown.status = 'expired';
-
-      entry.triggeredEvents.push({
-        countdown: countdown.name,
-        event: countdown.consequence ||
-          'Countdown expired.'
-      });
-    }
-  }
-
-  clock.history.unshift(entry);
+  try { CampaignTime.advance(state, seconds, reason); }
+  catch (error) { alert(error.message); return; }
 
   $('clockReason').value = '';
 
@@ -139,7 +89,7 @@ function rollTaskTime() {
     $('clockTaskTimeframe').value
   );
 
-  const roll = Math.floor(Math.random() * 6) + 1;
+  const roll = TravellerTasks.sumDice(1);
 
   const seconds = roll * multiplier;
 

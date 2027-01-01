@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.1.3 — Advanced Task Engine
+
+- Shared dice, probability, Effect, opposed and task-chain rules (pp. 61–63).
+- Character dossier task controls, history and optional atomic clock advancement.
+- Foundry checks and Lifepath dice reuse the shared engine.
+- Preserve existing IndexedDB schema, catalogue and SHA-256 workflow.
+
 ## 3.1.2 — Core Rules Corrections
 
 - Correct first-career training and Gambler cash benefit eligibility.

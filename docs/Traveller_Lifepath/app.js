@@ -9,7 +9,7 @@ try{const raw=CampaignCore.loadData(KEY);if(raw){state=validate(raw);CampaignCor
 function notice(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(notice.t);notice.t=setTimeout(()=>$('toast').hidden=true,4200);}
 function changed(){save();render();}
 function log(c,s){c.log.unshift({age:c.age,text:s,at:new Date().toISOString()});}
-function dice(n,label){if($('manual').checked){const v=prompt(label+' — enter raw '+n+'D total ('+n+'–'+6*n+')');if(v===null)throw Error('Roll cancelled.');const k=Number(v);if(!Number.isInteger(k)||k<n||k>6*n)throw Error('Invalid dice total.');return k;}return Array.from({length:n},()=>1+Math.floor(Math.random()*6)).reduce((a,b)=>a+b,0);}
+function dice(n,label){if($('manual').checked){const v=prompt(label+' — enter raw '+n+'D total ('+n+'–'+6*n+')');if(v===null)throw Error('Roll cancelled.');const k=Number(v);if(!Number.isInteger(k)||k<n||k>6*n)throw Error('Invalid dice total.');return k;}return TravellerTasks.sumDice(n);}
 function roll(c,n,label,mod=0,target=null){const raw=dice(n,label);const total=raw+mod;log(c,`${label}: ${raw} ${sign(mod)} = ${total}${target===null?'':` vs ${target}+ — ${total>=target?'success':'failure'}`}`);return {raw,total,success:target===null||total>=target};}
 function num(id,min,max){const raw=$(id).value;if(raw.trim()==='')throw Error('Enter a number.');const n=Number(raw);if(!Number.isSafeInteger(n)||n<min||n>max)throw Error(`Enter a whole number from ${min} to ${max}.`);return n;}
 function queue(c,raw,mode='normal',source=''){if(raw&&raw!=='—')c.queue.push({raw,mode,source});}

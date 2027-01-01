@@ -1,12 +1,12 @@
 {
   "name": "traveller",
-  "version": "3.1.2",
+  "version": "3.1.3",
   "description": "Traveller campaign management suite",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "npm run test:rules && npm run test:integration && npm run test:stabilization && npm run test:privacy && npm run test:indexeddb && npm run test:architecture && npm run test:interface && npm run test:performance && npm run test:core && npm run test:equipment && npm run test:transfer && npm run test:lifepath && npm run test:server",
+    "test": "npm run test:tasks && npm run test:rules && npm run test:integration && npm run test:stabilization && npm run test:privacy && npm run test:indexeddb && npm run test:architecture && npm run test:interface && npm run test:performance && npm run test:core && npm run test:equipment && npm run test:transfer && npm run test:lifepath && npm run test:server",
     "start": "node server.cjs",
     "dev": "node --watch server.cjs",
     "test:core": "node docs/shared/core-tests.js",
@@ -30,7 +30,8 @@
     "test:privacy": "node tests/privacy-check.cjs",
     "test:integration": "node tests/integration-tests.cjs",
     "test:static": "node tests/static-check.cjs",
-    "test:rules": "node docs/shared/core-rules-tests.js"
+    "test:rules": "node docs/shared/core-rules-tests.js",
+    "test:tasks": "node tests/task-engine-tests.cjs"
   },
   "repository": {
     "type": "git",
