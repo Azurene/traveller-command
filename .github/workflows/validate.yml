@@ -10,11 +10,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
         with:
           node-version: '22'
+      - name: Verify runtime
+        run: |
+          node --version
+          npm --version
+          git --version
+          git rev-parse --show-object-format
+      - name: Install dependencies
+        run: npm ci --offline
       - name: Validate source and internal links
         run: npm run test:static
+      - name: Repository privacy validation
+        run: npm run test:privacy
       - name: Run campaign regression and privacy tests
         run: npm test
