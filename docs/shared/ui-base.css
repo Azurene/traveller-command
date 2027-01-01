@@ -1,0 +1,21 @@
+/* Suite-wide semantic tokens. App palettes can override their original variables. */
+:root {
+  --tc-nav-bg: #101b27;
+  --tc-panel: var(--panel, #14212e);
+  --tc-surface: #101c28;
+  --tc-line: var(--line, #293a4b);
+  --tc-ink: var(--text, var(--ink, #e6edf3));
+  --tc-muted: var(--muted, #9caebf);
+  --tc-accent: var(--accent, #64d7c8);
+  --tc-link: #80d1c4;
+  --tc-gold: var(--gold, #e8bd70);
+  --tc-danger: var(--red, var(--danger, #ff9b91));
+  --tc-focus: #a3f1e5;
+  --tc-radius: 8px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+:where(button, input, select, textarea, a, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--tc-focus);
+  outline-offset: 2px;
+}
+[hidden] { display: none !important; }

@@ -25,3 +25,5 @@ See [Shared Architecture v2.5](docs/shared/ARCHITECTURE.md) for module ownership
 See [Equipment Architecture v2.6](docs/shared/EQUIPMENT_ARCHITECTURE.md) for the native equipment editor, catalogue revision links and calculation pipeline.
 
 See [Performance Optimization v2.7](docs/shared/PERFORMANCE.md) for revision-aware caching, targeted rendering, pagination and map updates.
+
+See [Interface Consolidation v2.8](docs/shared/INTERFACE.md) for shared styling, dialog behavior, accessibility and responsive layout guidance.

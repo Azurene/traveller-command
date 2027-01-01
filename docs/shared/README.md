@@ -74,3 +74,7 @@ See [EQUIPMENT_ARCHITECTURE.md](EQUIPMENT_ARCHITECTURE.md) for native editing, c
 ## Performance optimization (v2.7)
 
 See [PERFORMANCE.md](PERFORMANCE.md) for cache semantics, indexed lookups, pagination, relationship-map updates and regression tests.
+
+## Interface consolidation (v2.8)
+
+See [INTERFACE.md](INTERFACE.md) for shared CSS ownership, native dialog helpers, accessible navigation, scrollable tables and the dossier view module.

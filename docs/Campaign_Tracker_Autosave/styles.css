@@ -8,9 +8,7 @@
   --accent: #85c4d6
 }
 
-* {
-  box-sizing: border-box
-}
+
 
 body {
   margin: 0;
@@ -89,13 +87,7 @@ button.active {
   border-color: #6295a8
 }
 
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px
-}
+
 
 nav,
 .row {

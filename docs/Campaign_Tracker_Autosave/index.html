@@ -5,18 +5,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Campaign Tracker</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../shared/ui-base.css">
+<link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="../suite-nav.css">
-<link rel="stylesheet" href="../shared/campaign-ui.css"></head>
+<link rel="stylesheet" href="../shared/campaign-ui.css"><link rel="stylesheet" href="../shared/ui-components.css"><script src="../shared/traveller-ui.js"></script></head>
 
 <body>
-  <div class="suite-nav"><a href="../index.html">&larr; All applications</a><span>Traveller campaign toolkit</span>
+<a class="tc-skip-link" href="#main-content">Skip to main content</a>
+  <div class="suite-nav" role="navigation" aria-label="Suite navigation"><a href="../index.html">&larr; All applications</a><span>Traveller campaign toolkit</span>
   </div>
-  <main>
+  <main id="main-content" tabindex="-1">
     <div id="eyebrow">Offline GM utility</div>
     <h1 id="title">Campaign Tracker</h1>
     <p id="subtitle">Restore a saved campaign or open a campaign JSON file to begin.</p>
-    <nav class="toolbar"><button id="open" class="primary">Load / Restore JSON</button><input type="file" id="file"
+    <nav class="toolbar" aria-label="Campaign file actions"><button id="open" class="primary">Load / Restore JSON</button><input type="file" id="file"
         accept=".json,application/json" hidden><button id="export" disabled>Backup JSON</button><button id="report"
         disabled>Export session report</button></nav>
     <div id="message" role="status" aria-live="polite">No campaign loaded.</div>
@@ -31,11 +33,11 @@
       <div class="row sessionbar"><label for="sessionSelect">Active session</label><select id="sessionSelect"></select>
       </div>
       <nav id="tabs" class="toolbar" aria-label="Campaign views">
-        <button data-tab="track" class="active">Trackers</button>
-        <button data-tab="campaignClock">Campaign Clock</button>
-        <button data-tab="clues">Discoveries</button>
-        <button data-tab="notes">Notes</button>
-        <button data-tab="history">History</button>
+        <button data-tab="track" class="active" aria-pressed="true">Trackers</button>
+        <button data-tab="campaignClock" aria-pressed="false">Campaign Clock</button>
+        <button data-tab="clues" aria-pressed="false">Discoveries</button>
+        <button data-tab="notes" aria-pressed="false">Notes</button>
+        <button data-tab="history" aria-pressed="false">History</button>
       </nav>
 
       <section id="track"><label for="reason">Reason for next tracker change (optional)</label><input id="reason"
@@ -48,7 +50,7 @@
           </button>
         </div>
 
-        <dialog id="trackerEditor">
+        <dialog id="trackerEditor" aria-labelledby="trackerEditorTitle">
           <form id="trackerForm">
 
             <h2 id="trackerEditorTitle">Create Tracker</h2>

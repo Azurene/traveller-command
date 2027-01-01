@@ -66,3 +66,10 @@ Validation: all JavaScript passed syntax checks; the existing transfer and Lifep
 - Active-page Resource Command rendering, catalogue/ledger/change-log pagination and debounced search.
 - Incremental relationship-map dragging and precomputed layout ranks.
 - Performance regression tests; no data migration or new dependencies.
+
+## 2.8.0 - Interface consolidation
+
+- Extract common Character and Resource Command layout; share semantic UI tokens and interaction styles across all six entry points.
+- Standardize native dialog opening, accessible names and focus recovery without changing save handlers.
+- Add skip links, current-view semantics, keyboard-scrollable tables, quick-check announcements and narrow-screen wrapping.
+- Extract read-only dossier presentation and add interface regression tests. Existing storage, backups, gameplay rules and server remain unchanged.

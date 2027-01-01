@@ -84,7 +84,7 @@ function openTrackerEditor(id = null) {
 
   buildTrackerLevels(tracker);
 
-  $('trackerEditor').showModal();
+  TravellerUI.openDialog($('trackerEditor'));
 }
 
 function closeTrackerEditor() {

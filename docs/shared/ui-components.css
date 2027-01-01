@@ -1,0 +1,48 @@
+/* Shared interaction and responsive primitives; loaded after app-specific styles. */
+.tc-skip-link {
+  position: fixed; z-index: 1000; inset: 8px auto auto 8px;
+  transform: translateY(calc(-100% - 16px));
+  background: var(--tc-accent); color: #092620; font-weight: 700;
+  padding: 10px 16px; border-radius: var(--tc-radius);
+}
+.tc-skip-link:focus { transform: none; }
+main, .shell > *, .workspace > *, .split > *, .two-col > * { min-width: 0; }
+:where(button, input, select, textarea) { max-width: 100%; }
+:where(button:disabled) { cursor: not-allowed; }
+.tc-dialog {
+  color: var(--tc-ink); background: var(--tc-panel);
+  border: 1px solid var(--tc-line); border-radius: 12px;
+  width: min(650px, calc(100% - 28px)); max-width: calc(100% - 28px);
+  max-height: 90vh; max-height: 90dvh; overflow: auto;
+  padding: clamp(12px, 3vw, 22px); overscroll-behavior: contain;
+  box-shadow: 0 20px 80px #0009;
+}
+.tc-dialog::backdrop { background: #030810bd; }
+.tc-dialog :is(h2,h3,p,label) { overflow-wrap: anywhere; }
+.tc-dialog :is(.dialog-head,.dialog-actions,.sectionhead,.actions) { flex-wrap: wrap; }
+.tc-dialog button { white-space: normal; }
+.tc-scroll-region { max-width: 100%; overflow-x: auto; }
+.tc-scroll-region:focus-visible { outline: 2px solid var(--tc-focus); outline-offset: -2px; }
+@media (max-width: 650px) {
+  .suite-nav, .core-appbar { padding-inline: 12px; }
+  .core-manager { padding: 14px; }
+  .core-row { min-width: 0; overflow-wrap: anywhere; }
+  .core-row input[type=checkbox] { flex: 0 0 auto; width: auto; }
+  :is(.actions,.tools,.toolbar,.character-tabs,.dialog-actions,.panel-head,.section-heading,.row-actions) { flex-wrap: wrap; min-width: 0; }
+  :is(.actions,.tools,.toolbar,.character-tabs,.dialog-actions,.sidebar nav,.panel-head,.section-heading) button { white-space: normal; overflow-wrap: anywhere; }
+  .sidebar nav button { min-width: 0; }
+  :is(.actions,.tools,.toolbar,.character-tabs,.dialog-actions,.sidebar nav) button { min-height: 36px; }
+  .tc-dialog { padding: 12px; }
+  .tc-dialog :is(.form-grid,.fields,.fields.three,.tracker-form-grid) { grid-template-columns: minmax(0,1fr); }
+  .core-metrics { grid-template-columns: repeat(auto-fit,minmax(min(100%,110px),1fr)); }
+  .combat-card .core-metrics { grid-template-columns: repeat(auto-fit,minmax(min(100%,95px),1fr)); }
+  :is(.metric,.stat,.core-metrics>div) strong { overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media print { .tc-skip-link { display: none !important; } }
+#transferDialog { width: min(680px, calc(100% - 28px)); }
+@media (max-width: 650px) {
+  .rm-shortcut button { white-space: normal; overflow-wrap: anywhere; }
+}
