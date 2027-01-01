@@ -1,5 +1,7 @@
 # Traveller Campaign Toolkit
 
+> **v3.1.4:** [Task & Dice Workspace](shared/TASK_WORKSPACE.md) — dedicated task checks, free dice, D66, party comparison, presets and explicit result recording.
+
 > **v3.1.3:** [Advanced Task Engine](shared/ADVANCED_TASKS.md) — Boon/Bane, probabilities, task chains, opposed checks and confirmed clock advancement.
 
 > **v3.1.2:** [Core Rules Corrections](shared/CORE_RULES.md) — armour, software, training and Lifepath fixes.
@@ -106,6 +108,6 @@ See [Shared Campaign Core](shared/README.md) for migration, unified backup, doma
 
 See [Equipment effects](shared/EQUIPMENT_EFFECTS.md) for activation, effective characteristics, Expert software and the quick check calculator.
 
-### Task & Dice Workspace (3.1.3a)
+### Task & Dice Workspace (3.1.4)
 
 Open the launcher shortcut or Character Command's Task & Dice tab for a dedicated roller. See [workspace documentation](shared/TASK_WORKSPACE.md) for presets, NPC limitations, private rolls and recording behaviour.

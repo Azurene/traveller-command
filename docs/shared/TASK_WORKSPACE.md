@@ -1,6 +1,6 @@
-# Task & Dice Workspace (3.1.3a)
+# Task & Dice Workspace (3.1.4)
 
-Package version: `3.1.3+workspace.1` (SemVer build metadata; the next numbered release is 3.1.4).
+Package version: `3.1.4`.
 
 Open **Task & Dice** in Character Command, use the launcher shortcut (new browser tab), or choose **Open Task & Dice** in a dossier. All paths use the existing Advanced Task Engine (Core Rulebook Update 2022, pp. 58–63). No additional campaign domain, schema migration, dependencies or catalogue data are introduced.
 
