@@ -105,3 +105,7 @@ See [Shared Campaign Core](shared/README.md) for migration, unified backup, doma
 ## Equipment effects (v2.1)
 
 See [Equipment effects](shared/EQUIPMENT_EFFECTS.md) for activation, effective characteristics, Expert software and the quick check calculator.
+
+### Task & Dice Workspace (3.1.3a)
+
+Open the launcher shortcut or Character Command's Task & Dice tab for a dedicated roller. See [workspace documentation](shared/TASK_WORKSPACE.md) for presets, NPC limitations, private rolls and recording behaviour.

@@ -1,0 +1,10 @@
+.task-workspace { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:16px; align-items:start; }
+.task-workspace > div { min-width:0; }
+.task-workspace .actions { flex-wrap:wrap; align-items:end; }
+.task-workspace .actions label { flex:1 1 130px; min-width:0; }
+.task-workspace .task-presets button { min-width:48px; }
+.task-workspace details { margin:12px 0; }
+.task-workspace #taskRecent { max-height:360px; overflow:auto; overflow-wrap:anywhere; }
+.task-workspace #taskRecent p { padding:7px 0; border-bottom:1px solid var(--line); }
+.task-workspace #freeResult, .task-workspace #calcResult { overflow-wrap:anywhere; }
+@media(max-width:1000px){ .task-workspace { grid-template-columns:1fr; } }

@@ -111,3 +111,9 @@ Validation: all JavaScript passed syntax checks; the existing transfer and Lifep
 - Standardize native dialog opening, accessible names and focus recovery without changing save handlers.
 - Add skip links, current-view semantics, keyboard-scrollable tables, quick-check announcements and narrow-screen wrapping.
 - Extract read-only dossier presentation and add interface regression tests. Existing storage, backups, gameplay rules and server remain unchanged.
+
+## 3.1.3a — Task & Dice Workspace
+
+- Dedicated Character Command tab and launcher shortcut, with dossier quick-check access retained.
+- Shared Traveller calculations, Foundry NPC/manual checks, party comparison, free dice and D66, private recent rolls and browser-local presets.
+- Explicit atomic task/free-roll history recording; no database migration. See `shared/TASK_WORKSPACE.md`.

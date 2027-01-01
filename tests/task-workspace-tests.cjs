@@ -1,0 +1,20 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.resolve(__dirname,'..'),W=require('../docs/shared/task-workspace.js'),T=require('../docs/shared/task-engine.js');
+assert.equal(W.resolve('D66',[2,5]).total,25);assert.equal(W.resolve('D66',[5,2]).total,52);
+assert.equal(W.resolve('4D-2',[1,2,3,4]).total,8);assert.equal(W.resolve('1d20 + 3',[20]).total,23);
+assert.equal(W.resolve('3D Boon',[1,4,6]).total,10);assert.equal(W.resolve('3D Bane',[1,4,6]).total,5);
+assert.deepEqual(W.roll('2D',()=>0).dice,[1,1]);assert.equal(W.roll('1D100',()=>0.9999).total,100);
+for(const e of ['0D','101D','1D1','1D101','2D+1000','2D*3','D66+2','2D-',''])assert.throws(()=>W.parse(e));
+for(const dice of [[1],[1,7],[1,1.5],[1,2,3]])assert.throws(()=>W.resolve('2D',dice));
+assert.throws(()=>W.roll('1D20',()=>1));assert.equal(T.probability(T.prepare()).probability,15/36);
+// Load the actual workspace view with isolated, synthetic domain snapshots.
+const chars={characters:[{dossierId:'t1',name:'Same',current:{INT:9},skills:[{skill:'Recon',specialty:'',level:2}]}]},foundry={characters:[{id:'n1',name:'Same',type:'NPC',attributes:{INT:6},skills:[{skill:'Recon',specialty:'',level:1}]},{id:'n2',name:'Archived',type:'NPC',archived:true},{id:'p1',name:'PC',type:'PC'}]};
+const ctx={CampaignCore:{validationMode:true,read:id=>id==='characterCommand'?chars:foundry},trained:(c,s)=>c.skills.find(x=>x.skill===s)?.level??-1,skillDM:(c,s)=>c.skills.find(x=>x.skill===s)?.level??-3,dm:n=>n>=9?1:0};vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(root,'docs/Traveller_Character_App/task-workspace-view.js'),'utf8'),ctx);
+const actors=ctx.workspaceActors();assert.deepEqual(Array.from(actors,a=>a.key),['traveller:t1','npc:n1','manual']);
+const config={skill:'Recon',specialty:'',attribute:'INT',other:2};
+assert.deepEqual({...ctx.taskModifierModel(actors[1],config).modifiers},{skill:1,characteristic:0,other:2});assert.deepEqual({...ctx.taskModifierModel(actors[2],config).modifiers},{manual:2});
+const html=fs.readFileSync(path.join(root,'docs/Traveller_Character_App/index.html'),'utf8'),launcher=fs.readFileSync(path.join(root,'docs/index.html'),'utf8');
+assert(html.includes('data-page="taskDice"'));assert(html.indexOf('task-workspace-view.js')<html.indexOf('data-tc-src="app.js"'));assert(launcher.includes('Traveller_Character_App/index.html#task-dice" target="_blank"'));
+console.log('Task workspace tests passed: free dice, D66 ordering, Boon/Bane reuse, invalid input, stable participant IDs, NPC/manual modifiers and navigation.');
