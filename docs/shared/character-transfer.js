@@ -1,14 +1,16 @@
 /* Shared Lifepath character interchange v1. Offline, no dependencies. */
 (function(root){'use strict';
 const ATTR=['STR','DEX','END','INT','EDU','SOC'];
-const clone=x=>JSON.parse(JSON.stringify(x));
+const U=root.TravellerUtils||(typeof require==='function'?require('./traveller-utils.js'):null);
+const R=root.TravellerRules||(typeof require==='function'?require('./traveller-rules.js'):null);
+const clone=U.cloneJSON;
 const text=x=>typeof x==='string';
 const nonblank=x=>text(x)&&x.trim().length>0;
 const int=(x,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
 const assert=(ok,msg)=>{if(!ok)throw Error(msg);};
-const dm=n=>n===0?-3:n<=2?-2:n<=5?-1:n<=8?0:n<=11?1:n<=14?2:3;
+const dm=R.characteristicDM;
 const key=s=>s.trim().toLowerCase();
-const limits={Armour:[10000,12],Weapon:[3000,12],Gun:[3000,12],Blade:[1000,12],'Cybernetic Implant':[75000,12],'Scientific Equipment':[2000,12],'Personal Vehicle':[300000,10],"Ship’s Boat":[10000000,12],"Ship's Boat":[10000000,12]};
+const limits=R.benefitLimits;
 function normalize(raw){
  const c=clone(raw);assert(c&&nonblank(c.id)&&nonblank(c.name)&&int(c.age,999),'Invalid character identity or age.');
  assert(ATTR.every(a=>int(c.stats?.[a],99)),'Invalid characteristic scores.');

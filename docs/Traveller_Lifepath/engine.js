@@ -1,9 +1,10 @@
 /* Pure rules helpers. No network or browser dependencies. */
 (function(root){'use strict';
 const ATTR=['STR','DEX','END','INT','EDU','SOC'];
-const dm=n=>n===0?-3:n<=2?-2:n<=5?-1:n<=8?0:n<=11?1:n<=14?2:3;
+const R=root.TravellerRules||(typeof require==='function'?require('../shared/traveller-rules.js'):null);
+const dm=R.characteristicDM;
 const totalSkills=c=>c.skills.reduce((n,s)=>n+s.level,0);
-const capacity=c=>3*(c.stats.INT+c.stats.EDU);
+const capacity=c=>R.skillCapacity(c.stats);
 const skillLevel=(c,name,specialty='')=>{const same=c.skills.filter(s=>s.name===name);const exact=same.find(s=>s.specialty.toLowerCase()===specialty.toLowerCase());return exact?exact.level:same.length?0:-3};
 function grant(c,name,specialty,level,increment=false,limit=4){
  const existing=c.skills.find(s=>s.name===name&&s.specialty.toLowerCase()===specialty.toLowerCase());
@@ -18,6 +19,6 @@ function rankBonus(career,assignment,rank,officer){const key=career.officer.leng
 const rankRolls=r=>r>=5?3:r>=3?2:r>=1?1:0;
 const pension=(name,terms)=>terms>=5&&!['Scout','Rogue','Prisoner','Drifter'].includes(name)?10000+(terms-5)*2000:0;
 function ageLoss(result){return result>=1?[]:result===0?[1]:result===-1?[1,1]:result===-2?[1,1,1]:result===-3?[2,1,1]:result===-4?[2,2,1]:[2,2,2];}
-function benefitLimit(name){return ({Armour:[10000,12],Weapon:[3000,12],Gun:[3000,12],Blade:[1000,12],'Cybernetic Implant':[75000,12],'Scientific Equipment':[2000,12],'Personal Vehicle':[300000,10],'Ship’s Boat':[10000000,12]})[name]||null;}
+const benefitLimit=R.benefitLimit;
 const api={ATTR,dm,totalSkills,capacity,skillLevel,grant,newCharacter,parseCheck,qualification,rankBonus,rankRolls,pension,ageLoss,benefitLimit};if(typeof module!=='undefined')module.exports=api;else root.Life=api;
 })(typeof window!=='undefined'?window:globalThis);

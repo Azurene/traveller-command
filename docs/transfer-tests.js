@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const T=require('./Traveller_Lifepath/character-transfer.js');
+const T=require('./shared/character-transfer.js');
 const E=require('./Traveller_Lifepath/engine.js');
 const c=E.newCharacter('test-id','Test Traveller');
 c.finished=true;c.cash=25000;c.stats.INT=10;c.skills=[{name:'Investigate',specialty:'',level:2}];

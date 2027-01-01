@@ -39,7 +39,7 @@ program.inventory.mechanics={...E.blank(),activation:'Active',hostId:host.id,eff
 model=E.calculate(char,[host,program],[hostDef,programDef]);assert.equal(model.effects.filter(x=>x.kind==='expert').length,0);assert.match(model.warnings.join(' '),/Incompatible catalogue host/);
 // Exercise the real storage module in isolated clients.
 const data=new Map();const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
-const coreCode=fs.readFileSync(path.join(__dirname,'campaign-core.js'),'utf8');
+const coreCode=['traveller-utils.js','campaign-storage.js','campaign-schema.js','campaign-core.js'].map(name=>fs.readFileSync(path.join(__dirname,name),'utf8')).join('\n');
 function client(){const ctx={localStorage:storage,URLSearchParams,location:{search:''},Event:class{},dispatchEvent(){}};vm.createContext(ctx);vm.runInContext(coreCode,ctx);return ctx.CampaignCore;}
 const A=client(), B=client(), tk=A.registry.campaignTracker.key,rk=A.registry.resourceCommand.key;
 const legacy={version:2,session:1,trackers:[{name:'Synthetic',start:0,statuses:['A','B'],descriptions:['A','B']}],levels:[1],clues:['Example'],checks:[true],noteFields:['Note'],notes:['Text'],history:[]};
@@ -55,6 +55,6 @@ A.getItem(rk);A.blockWrites(rk);assert.throws(()=>A.setItem(rk,JSON.stringify(re
 const app=fs.readFileSync(path.join(__dirname,'../Traveller_Resource_App/app.js'),'utf8');
 const commit=app.slice(app.indexOf('function commit(next,message)'),app.indexOf('const options='));
 let rendered=0,notified=0,fail=true;const old={id:'old'},next={id:'new'};
-const ctx={state:old,dossierEditorMode:false,validate:x=>x,CampaignCore:{setItem(){if(fail)throw Error('quota');}},KEY:'test',$:()=>({}),render(){rendered++;},notify(){notified++;}};
+const ctx={state:old,dossierEditorMode:false,validate:x=>x,CampaignCore:{saveData(){if(fail)throw Error('quota');}},KEY:'test',$:()=>({}),render(){rendered++;},notify(){notified++;}};
 vm.createContext(ctx);vm.runInContext(commit,ctx);assert.equal(ctx.commit(next,'Saved'),'quota');assert.equal(ctx.state,old);assert.equal(rendered,0);assert.equal(notified,0);fail=false;assert.equal(ctx.commit(next,'Saved'),null);assert.equal(ctx.state,next);assert.equal(rendered,1);assert.equal(notified,1);
 console.log('Reliability tests passed: missing catalogue stats, incompatible modifiers and hosts, partial known mass, legacy migration, write guards and failed resource commit.');

@@ -7,7 +7,7 @@ const req=(ok,msg)=>{if(!ok)throw Error(msg);};
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const natural=x=>Number.isSafeInteger(x)&&x>=0;
 const text=x=>typeof x==='string';
-const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=(root.TravellerUtils||(typeof require==='function'?require('./traveller-utils.js'):null)).escapeHTML;
 const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:3});
 const duration=s=>`${Math.floor(s/day)}d ${Math.floor(s%day/hour)}h ${Math.floor(s%hour/60)}m ${s%60}s`;
 const blank=()=>({events:[]});

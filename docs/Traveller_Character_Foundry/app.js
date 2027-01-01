@@ -3,14 +3,14 @@ const $ = id => document.getElementById(id);
 const ATTR = ['STR','DEX','END','INT','EDU','SOC'];
 const ATTR_NAMES = ['Strength','Dexterity','Endurance','Intellect','Education','Social Standing'];
 const XP = ['Green','Average','Experienced','Elite'];
-const KEY = 'traveller-character-foundry-v1';
-const clone = x => JSON.parse(JSON.stringify(x));
-const esc = x => String(x ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const dm = n => n===0?-3:n<=2?-2:n<=5?-1:n<=8?0:n<=11?1:n<=14?2:3;
-const sign = n => n>=0?'+'+n:String(n);
+const KEY = CampaignCore.registry.characterFoundry.key;
+const clone=TravellerUtils.cloneJSON;
+const esc = TravellerUtils.escapeHTML;
+const dm=TravellerRules.characteristicDM;
+const sign=TravellerUtils.signed;
 const die = () => 1+Math.floor(Math.random()*6);
 const pick = a => a[Math.floor(Math.random()*a.length)];
-const uid = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+const uid = TravellerUtils.uid;
 const validInt=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const txt=x=>typeof x==='string';
@@ -47,8 +47,8 @@ function validate(d){
 }
 function notice(msg){$('notice').textContent=msg;$('notice').hidden=!msg;}
 function storageStatus(msg,error=false){$('saveStatus').textContent=msg;$('saveStatus').classList.toggle('error',error);}
-function save(){if(storageBlocked){storageStatus('Autosave paused — restore a valid JSON file',true);return;}try{CampaignCore.setItem(KEY,JSON.stringify(state));storageOK=true;storageStatus('Saved locally · '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}));}catch(e){storageOK=false;storageStatus('Not saved locally — backup JSON now',true);notice('Browser storage could not save this library. Export a JSON backup before closing. '+e.message);}}
-function load(){state=validate(clone(window.FOUNDRY_SEED));try{const raw=CampaignCore.getItem(KEY);if(raw){try{state=validate(JSON.parse(raw));CampaignCore.migrateItem(KEY,JSON.stringify(state));storageStatus('Restored from local storage');return;}catch(e){CampaignCore.blockWrites(KEY);storageOK=false;storageBlocked=true;storageStatus('Saved data could not be restored',true);notice('Stored data is invalid. Autosave is paused to protect it. Restore a valid backup through the launcher and reload to resume saving. '+e.message);return;}}storageStatus('New library · changes autosave');}catch(e){storageOK=false;storageStatus('Local storage unavailable',true);notice('Local storage is unavailable. You can still work and export JSON backups.');}}
+function save(){if(storageBlocked){storageStatus('Autosave paused — restore a valid JSON file',true);return;}try{CampaignCore.saveData(KEY,state);storageOK=true;storageStatus('Saved locally · '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}));}catch(e){storageOK=false;storageStatus('Not saved locally — backup JSON now',true);notice('Browser storage could not save this library. Export a JSON backup before closing. '+e.message);}}
+function load(){state=validate(clone(window.FOUNDRY_SEED));try{const raw=CampaignCore.loadData(KEY);if(raw){try{state=validate(raw);CampaignCore.migrateData(KEY,state);storageStatus('Restored from local storage');return;}catch(e){CampaignCore.blockWrites(KEY);storageOK=false;storageBlocked=true;storageStatus('Saved data could not be restored',true);notice('Stored data is invalid. Autosave is paused to protect it. Restore a valid backup through the launcher and reload to resume saving. '+e.message);return;}}storageStatus('New library · changes autosave');}catch(e){storageOK=false;storageStatus('Local storage unavailable',true);notice('Local storage is unavailable. You can still work and export JSON backups.');}}
 function current(){return state.characters.find(c=>c.id===state.selectedId)||null;}
 function addSkill(c,skill,specialty,level){const k=skillKey(skill,specialty);const existing=c.skills.find(s=>skillKey(s.skill,s.specialty)===k);if(existing)existing.level=Math.max(existing.level,level);else c.skills.push({skill,specialty,level});}
 function special(skill){return state.settings.skills[skill]||[];}
@@ -79,7 +79,7 @@ function renderDefaults(){const s=state.settings;document.title=s.title;$('setti
 function renderMetrics(){const a=state.characters.filter(c=>!c.archived);$('metrics').innerHTML=[['Active characters',a.length],['NPCs',a.filter(c=>c.type==='NPC').length],['Player characters',a.filter(c=>c.type==='PC').length],['Archived',state.characters.length-a.length]].map(([k,v])=>`<div class="metric"><span>${k}</span><strong>${v}</strong></div>`).join('');}
 function renderRoster(){const q=$('search').value.toLowerCase().trim(),type=$('typeFilter').value,arch=$('archiveFilter').value;const list=state.characters.filter(c=>(type==='all'||c.type===type)&&(arch==='all'||c.archived===(arch==='archived'))&&[c.name,c.role,c.faction,c.location,c.status].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));$('roster').replaceChildren();if(!list.length){$('roster').innerHTML='<p class="small">No matching characters.</p>';return;}for(const c of list){const b=document.createElement('button');b.className='rosteritem'+(c.id===state.selectedId?' selected':'');b.innerHTML=`<strong>${esc(c.name)}</strong><small>${esc(c.type)} · ${esc(c.role)}${c.archived?' · Archived':''}</small><small>${esc([c.faction,c.location].filter(Boolean).join(' / '))}</small>`;b.onclick=()=>{state.selectedId=c.id;tab='overview';save();renderRoster();renderEditor();};$('roster').append(b);}}
 function field(c,k,label,opts={}){let value=c[k];if(opts.select)return `<label>${label}<select data-field="${k}">${opts.select.map(x=>option(x,x,value)).join('')}</select></label>`;if(opts.area)return `<label class="${opts.wide?'wide':''}">${label}<textarea data-field="${k}" rows="${opts.rows||3}">${esc(value)}</textarea></label>`;return `<label>${label}<input data-field="${k}" ${opts.num?'type="number" min="0" step="1" max="'+(opts.max||Number.MAX_SAFE_INTEGER)+'"':'type="text"'} ${opts.list?'list="'+opts.list+'"':''} value="${esc(value)}"></label>`;}
-function capacity(c){return 3*(c.attributes.INT+c.attributes.EDU);}
+function capacity(c){return TravellerRules.skillCapacity(c.attributes);}
 function skillTotal(c){return c.skills.reduce((n,s)=>n+s.level,0);}
 function renderEditor(){const c=current();if(!c){$('editor').innerHTML='<div class="empty"><h2>No character selected</h2><p>Generate a character or choose one from your library.</p></div>';return;}
  const tabs=[['overview','Overview'],['skills','Skills & checks'],['story','Story & relationships'],['career','Career & benefits'],['equipment','Equipment']];

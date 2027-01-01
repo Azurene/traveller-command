@@ -62,3 +62,7 @@ The dossier hosts Resource Command's existing forms in a same-origin iframe; pri
 ## Master equipment catalogue (2.4)
 
 See [MASTER_CATALOGUE.md](MASTER_CATALOGUE.md) for private import, compatibility, migration and limitations.
+
+## Shared architecture (v2.5)
+
+See [ARCHITECTURE.md](ARCHITECTURE.md). The core now delegates storage access and shared schema/migration logic to separate modules. Native app validators and the v2.4.1 save safeguards remain in place. IndexedDB and asynchronous transaction coordination are deferred.

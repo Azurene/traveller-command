@@ -1,6 +1,6 @@
 /* Shared private catalogue helpers. No rulebook data bundled. */
 (function(root){'use strict';
-const copy=x=>JSON.parse(JSON.stringify(x)), norm=x=>String(x??'').trim().toLowerCase(), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const copy=(root.TravellerUtils||(typeof require==='function'?require('./traveller-utils.js'):null)).cloneJSON, norm=x=>String(x??'').trim().toLowerCase(), esc=(root.TravellerUtils||(typeof require==='function'?require('./traveller-utils.js'):null)).escapeHTML;
 const all=()=>root.CampaignCore?.read?.('resourceCommand')?.catalogue||[];
 const find=(items,id)=>items.find(x=>x.id===id);
 const title=c=>`${c.item} · TL${c.tl??'?'} · ${c.value==null?'price varies':c.value+' GU'}${c.stats?.reference?' · '+c.stats.reference:''}`;

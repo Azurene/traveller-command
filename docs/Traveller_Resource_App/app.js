@@ -1,8 +1,8 @@
 'use strict';
-const $=id=>document.getElementById(id), seed=JSON.parse($('seed').textContent), KEY='traveller-resource-command-v1', OUT='Outside party', FUND='Party fund';
-const clone=x=>JSON.parse(JSON.stringify(x)), fmt=x=>Number(x).toLocaleString('en-US'), gu=x=>fmt(x)+' GU', resources={cash:'Gold Units',shares:'Ship shares',passages:'High Passages'}, keys=Object.keys(resources), statuses=['Pending','Confirmed','Skill increase','Purchased','Other'], avail=['Unknown','Carried','Stored','Unavailable','Lost / consumed'];
-const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const int=x=>Number.isSafeInteger(x)&&x>=0, str=x=>typeof x==='string', id=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+const $=id=>document.getElementById(id), seed=JSON.parse($('seed').textContent), KEY=CampaignCore.registry.resourceCommand.key, OUT='Outside party', FUND='Party fund';
+const clone=TravellerUtils.cloneJSON, fmt=x=>Number(x).toLocaleString('en-US'), gu=x=>fmt(x)+' GU', resources={cash:'Gold Units',shares:'Ship shares',passages:'High Passages'}, keys=Object.keys(resources), statuses=['Pending','Confirmed','Skill increase','Purchased','Other'], avail=['Unknown','Carried','Stored','Unavailable','Lost / consumed'];
+const esc=TravellerUtils.escapeHTML;
+const int=x=>Number.isSafeInteger(x)&&x>=0, str=x=>typeof x==='string', id=TravellerUtils.uid;
 function validate(d){
  if(!d||d.version!==1||!d.settings||!Array.isArray(d.accounts)||!Array.isArray(d.transactions)||!Array.isArray(d.equipment))throw Error('Not a version 1 campaign backup.');
  const s=d.settings;if(!str(s.name)||!s.name.trim()||!str(s.session)||!s.session.trim()||!int(s.tl)||s.tl>30||!int(s.shareValue)||!s.shareValue)throw Error('Invalid campaign settings.');
@@ -16,9 +16,9 @@ function validate(d){
 function balances(d=state){const a=d.accounts.map(x=>({...x})), m=new Map(a.map(x=>[x.id,x]));for(const t of d.transactions){if(m.has(t.from))m.get(t.from)[t.resource]-=t.amount;if(m.has(t.to))m.get(t.to)[t.resource]+=t.amount;}return a;}
 const dossierEditorMode=window.parent!==window&&location.hash==='#dossier-equipment-editor'&&!CampaignCore.validationMode;
 let dossierEditContext=null,dossierEditSaved=false;
-let state=validate(clone(seed)), loadWarning='',hasSavedResources=false;try{const raw=CampaignCore.getItem(KEY);if(raw){state=validate(JSON.parse(raw));hasSavedResources=true;if(!dossierEditorMode)CampaignCore.migrateItem(KEY,JSON.stringify(state));}}catch(e){CampaignCore.blockWrites(KEY);loadWarning='Saved data could not be loaded: '+e.message+'. Starting data shown. Autosave blocked; restore a valid backup through the launcher and reload.';}
+let state=validate(clone(seed)), loadWarning='',hasSavedResources=false;try{const raw=CampaignCore.loadData(KEY);if(raw){state=validate(raw);hasSavedResources=true;if(!dossierEditorMode)CampaignCore.migrateData(KEY,state);}}catch(e){CampaignCore.blockWrites(KEY);loadWarning='Saved data could not be loaded: '+e.message+'. Starting data shown. Autosave blocked; restore a valid backup through the launcher and reload.';}
 function notify(message,bad=false){$('notice').textContent=message;$('notice').className=bad?'bad':'';$('notice').hidden=false;}
-function save(){try{CampaignCore.setItem(KEY,JSON.stringify(state));$('saveStatus').textContent='Saved locally';}catch(e){$('saveStatus').textContent='Not saved locally';notify('Browser save failed: '+e.message+'. Export JSON now to preserve changes.',true);}}
+function save(){try{CampaignCore.saveData(KEY,state);$('saveStatus').textContent='Saved locally';}catch(e){$('saveStatus').textContent='Not saved locally';notify('Browser save failed: '+e.message+'. Export JSON now to preserve changes.',true);}}
 function commit(next,message){
  if(dossierEditorMode){try{
   validate(next);
@@ -26,9 +26,9 @@ function commit(next,message){
   const {id,owner}=dossierEditContext;
   DossierEquipmentGuard.check(state,next,id,owner);
   // Save before acknowledging success. A stale tab or quota error leaves the form open.
-  CampaignCore.setItem(KEY,JSON.stringify(next));state=next;dossierEditSaved=true;return null;
+  CampaignCore.saveData(KEY,next);state=next;dossierEditSaved=true;return null;
  }catch(e){return e.message;}}
- try{validate(next);CampaignCore.setItem(KEY,JSON.stringify(next));}catch(e){return e.message;}state=next;$('saveStatus').textContent='Saved locally';render();notify(message);return null;
+ try{validate(next);CampaignCore.saveData(KEY,next);}catch(e){return e.message;}state=next;$('saveStatus').textContent='Saved locally';render();notify(message);return null;
 }
 const options=(el,values,first)=>{const old=el.value;el.replaceChildren();if(first!==undefined)el.add(new Option(first,''));for(const v of values)el.add(new Option(v,v));if([...el.options].some(o=>o.value===old))el.value=old;};
 function accountOptions(){const names=state.accounts.map(a=>a.id);for(const n of ['accountFilter','ledgerAccount','equipmentOwner'])options($(n),names,'All accounts');options($('txForm').elements.from,[...names,OUT]);options($('txForm').elements.to,[...names,OUT]);options($('itemForm').elements.owner,names);}

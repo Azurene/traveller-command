@@ -8,9 +8,9 @@ const blank=()=>({activation:'Inactive',hostCapacity:0,hostId:'',effects:[],worn
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x), integer=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
 const requireThat=(ok,msg)=>{if(!ok)throw Error(msg);};
 const norm=x=>String(x??'').trim().toLowerCase();
-const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sign=n=>n>=0?'+'+n:String(n);
-const dm=n=>n===0?-3:n<=2?-2:n<=5?-1:n<=8?0:n<=11?1:n<=14?2:3;
+const esc=(root.TravellerUtils||(typeof require==='function'?require('./traveller-utils.js'):null)).escapeHTML;
+const sign=(root.TravellerUtils||(typeof require==='function'?require('./traveller-utils.js'):null)).signed;
+const dm=(root.TravellerRules||(typeof require==='function'?require('./traveller-rules.js'):null)).characteristicDM;
 function validate(m,template=false){
  requireThat(object(m)&&activations.includes(m.activation)&&integer(m.hostCapacity,0,100)&&typeof m.hostId==='string'&&Array.isArray(m.effects)&&m.effects.length<=100,'Invalid equipment mechanics.');
  requireThat(!template||(m.activation==='Inactive'&&!m.hostId),'Catalogue effects must not activate or bind a specific host.');

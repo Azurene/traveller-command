@@ -14,8 +14,10 @@ Open the printed address (default `http://localhost:3000/`). Press Ctrl+C to sto
 
 ```sh
 npm run dev       # restart when the server code changes; refresh the browser manually
-npm test          # shared core, equipment, transfers, Lifepath and HTTP server tests
+npm test          # architecture, core, equipment, transfers, Lifepath and HTTP tests
 PORT=8000 npm start  # optional alternate port (macOS/Linux)
 ```
 
 You can also run `node server.cjs` directly. `HOST` can be `127.0.0.1` (default), `::1` or `localhost`. The server is for private development only; do not store private backups inside `docs/`. The static site is still deployed from `docs/` on GitHub Pages, without Node or npm on the hosting service.
+
+See [Shared Architecture v2.5](docs/shared/ARCHITECTURE.md) for module ownership, test commands and the future IndexedDB migration.

@@ -1,6 +1,6 @@
 /* Read-through views: the owning application remains the only editor. */
 (function(root){'use strict';const C=CampaignCore;
-const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=(root.TravellerUtils||(typeof require==='function'?require('./traveller-utils.js'):null)).escapeHTML;
 const labels={mass:'Mass per unit (kg)',skill:'Required / applicable skill',damage:'Damage',range:'Range',traits:'Traits',capacity:'Capacity',protection:'Protection',radiation:'Radiation protection',lifeSupport:'Life support',compatible:'Compatible equipment',bandwidth:'Bandwidth',effect:'Effect / modifiers',hull:'Hull',armour:'Vehicle armour',speed:'Speed / cruise',cargo:'Cargo',crew:'Crew / passengers',uses:'Uses / capacity',reference:'Rulebook reference',details:'Other statistics / restrictions'};
 const fmt=n=>Number(n).toLocaleString('en-US');
 const duration=s=>`${Math.floor(s/86400)}d ${Math.floor(s%86400/3600)}h ${Math.floor(s%3600/60)}m ${s%60}s`;

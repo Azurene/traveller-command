@@ -43,3 +43,10 @@ Validation: all JavaScript passed syntax checks; the existing transfer and Lifep
 - Legacy Campaign Tracker formats are migrated before shared backup shape validation. Native validation remains required.
 - Guard against overwriting invalid saved data; require a current baseline for writes to existing records and recheck before saving. These checks are not atomic; IndexedDB remains a future release.
 - Added dependency-free reliability regression tests. No private catalogue or campaign data included.
+
+## v2.5.0 - Shared Architecture
+
+- Consolidated four character-transfer modules into one shared implementation; reused characteristic DM, skill capacity, reward limits and common utilities.
+- Extracted campaign schema/migration helpers and synchronous storage adapter; introduced an object-based save/load API while preserving existing keys, schemas and native validation.
+- Added independent equipment regression commands and architecture tests; synchronized package, lockfile and launcher release version.
+- No IndexedDB migration yet. No new dependencies or private catalogue data. See `shared/ARCHITECTURE.md`.

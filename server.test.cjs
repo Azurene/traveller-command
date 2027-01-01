@@ -37,7 +37,7 @@ test('serves launcher, all five applications and shared assets', async t => {
         assert.equal(res.headers['x-content-type-options'], 'nosniff');
         assert.ok(res.body.length > 0);
     }
-    for (const [url, type] of [['/shared/campaign-core.js', 'text/javascript'], ['/shared/equipment-effects.js', 'text/javascript'], ['/launcher.css', 'text/css'], ['/Traveller_Resource_App/campaign.json', 'application/json']]) {
+    for (const [url, type] of [['/shared/campaign-core.js', 'text/javascript'], ...['campaign-storage','campaign-schema','traveller-utils','traveller-rules','character-transfer','release'].map(name=>['/shared/'+name+'.js','text/javascript']), ['/shared/equipment-effects.js', 'text/javascript'], ['/launcher.css', 'text/css'], ['/Traveller_Resource_App/campaign.json', 'application/json']]) {
         const res = await request(url);
         assert.equal(res.status, 200, url);
         assert.ok(res.headers['content-type'].startsWith(type));

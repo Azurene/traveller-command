@@ -18,18 +18,3 @@ const legacy={id:'legacy',item:'legacy',qty:1,status:'Confirmed',availability:'C
 assert.throws(()=>E.validate({...E.blank(),effects:[fx('expert','Admin',4)]}));assert.throws(()=>E.validate({...E.blank(),effects:[fx('task','Admin',1)]}));assert.throws(()=>E.validate({...E.blank(),activation:'Active'},true));
 assert.deepEqual(JSON.parse(JSON.stringify(expert)).inventory.mechanics,expert.inventory.mechanics);
 console.log('Equipment effects tests passed: non-stacking, activation, protection, mass, Expert bandwidth and eligibility, conditional checks, validation and legacy records.');
-// Run the v2.2 rules regression suite as part of the existing npm test:equipment command.
-require('./physical-condition-tests.js');
-
-// Run the mass classification regression suite with the existing equipment tests.
-require("./equipment-mass-tests.js");
-
-// Combat loadout regression tests.
-require("./combat-loadout-tests.js");
-
-// Dossier equipment editing guard regression tests.
-require("./dossier-equipment-tests.js");
-
-require('./equipment-catalogue-tests.js');
-
-require('node:child_process').execFileSync(process.execPath,[require('node:path').join(__dirname,'reliability-tests.js')],{stdio:'inherit'});

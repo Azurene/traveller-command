@@ -1,19 +1,27 @@
 {
   "name": "traveller",
-  "version": "2.1.0",
+  "version": "2.5.0",
   "description": "Traveller campaign management suite",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "npm run test:core && npm run test:equipment && npm run test:transfer && npm run test:lifepath && npm run test:server",
+    "test": "npm run test:architecture && npm run test:core && npm run test:equipment && npm run test:transfer && npm run test:lifepath && npm run test:server",
     "start": "node server.cjs",
     "dev": "node --watch server.cjs",
     "test:core": "node docs/shared/core-tests.js",
-    "test:equipment": "node docs/shared/equipment-effects-tests.js",
+    "test:equipment": "npm run test:effects && npm run test:physical && npm run test:mass && npm run test:combat && npm run test:dossier && npm run test:catalogue && npm run test:reliability",
     "test:transfer": "node docs/transfer-tests.js",
     "test:lifepath": "node docs/Traveller_Lifepath/tests.js",
-    "test:server": "node --test server.test.cjs"
+    "test:server": "node --test server.test.cjs",
+    "test:architecture": "node docs/shared/architecture-tests.js",
+    "test:effects": "node docs/shared/equipment-effects-tests.js",
+    "test:physical": "node docs/shared/physical-condition-tests.js",
+    "test:mass": "node docs/shared/equipment-mass-tests.js",
+    "test:combat": "node docs/shared/combat-loadout-tests.js",
+    "test:dossier": "node docs/shared/dossier-equipment-tests.js",
+    "test:catalogue": "node docs/shared/equipment-catalogue-tests.js",
+    "test:reliability": "node docs/shared/reliability-tests.js"
   },
   "repository": {
     "type": "git",

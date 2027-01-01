@@ -2,7 +2,7 @@
 // Dependency-free tests: node docs/shared/core-tests.js
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const data=new Map(), storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
-const code=fs.readFileSync(path.join(__dirname,'campaign-core.js'),'utf8');
+const code=['traveller-utils.js','campaign-storage.js','campaign-schema.js','campaign-core.js'].map(name=>fs.readFileSync(path.join(__dirname,name),'utf8')).join('\n');
 function client(){const c={localStorage:storage,URLSearchParams,location:{search:''},Event:class{},dispatchEvent(){}};vm.createContext(c);vm.runInContext(code,c);return c.CampaignCore;}
 const A=client(),B=client(),rKey=A.registry.resourceCommand.key,cKey=A.registry.characterCommand.key;
 const r={version:1,settings:{name:'Test',session:'S1',tl:10},accounts:[{id:'Test',cash:100,shares:0,passages:0}],transactions:[],equipment:[]};
