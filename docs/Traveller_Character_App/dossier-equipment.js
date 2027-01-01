@@ -3,16 +3,17 @@
 if(CampaignCore.validationMode)return;
 EquipmentEditor.mount();
 const key=CampaignCore.registry.resourceCommand.key;
-let draft=null,original=null,selection=null,saved=false;
-const editor=EquipmentEditor.create({restricted:true,getState:()=>draft,notify:notice,commit(next){
+let draft=null,original=null,selection=null,saved=false,committing=false;
+const editor=EquipmentEditor.create({restricted:true,getState:()=>draft,notify:notice,async commit(next){
+ if(committing)return 'A save is already pending.';committing=true;
  try{
   if(!selection)throw Error('No equipment edit is open.');
   editor.validateResources(next);
   DossierEquipmentGuard.check(draft,next,selection.id,selection.owner);
   // A second load elsewhere must not silently replace the editor's baseline.
-  DossierEquipmentGuard.save(CampaignCore,key,original,next);
+  await DossierEquipmentGuard.save(CampaignCore,key,original,next);
   draft=next;saved=true;return null;
- }catch(e){return e.message;}
+ }catch(e){return e.message;}finally{committing=false;}
 }});
 editor.init();
 for(const dialog of [$('invDialog'),$('itemDialog')])dialog.addEventListener('close',()=>{

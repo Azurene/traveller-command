@@ -1,5 +1,7 @@
 # v2.5.0 - Shared Architecture
 
+> **v3.0 storage update:** IndexedDB is now authoritative after explicit migration. See [IndexedDB migration and recovery](INDEXEDDB.md) before upgrading. Older localStorage descriptions below describe historical releases.
+
 Apply to the regenerated v2.4.1 Reliability release. Export a unified private backup and close old application tabs before updating. Use the same origin (normally http://localhost:3000/) and browser profile. No changes to storage keys, data schema versions, catalogue contents, server settings or dependencies. No new campaign data is bundled.
 
 ## Module boundaries

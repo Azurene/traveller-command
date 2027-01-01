@@ -1,5 +1,7 @@
 # traveller-command
 
+> **v3.0 storage update:** IndexedDB is now authoritative after explicit migration. See [IndexedDB migration and recovery](docs/shared/INDEXEDDB.md) before upgrading. Older localStorage descriptions below describe historical releases.
+
 Traveller campaign management suite. See [application documentation](docs/README.md).
 
 ## Local development

@@ -53,8 +53,10 @@ storage.setItem(rk,JSON.stringify(resource));assert.throws(()=>B.setItem(rk,JSON
 A.getItem(rk);A.blockWrites(rk);assert.throws(()=>A.setItem(rk,JSON.stringify(resource)),/Autosave blocked/);assert.equal(storage.getItem(rk),JSON.stringify(resource));
 // Resource candidate commit must persist before swapping the live state or reporting success.
 const app=fs.readFileSync(path.join(__dirname,'../Traveller_Resource_App/app.js'),'utf8');
-const commit=app.slice(app.indexOf('function commit(next,message)'),app.indexOf('const options='));
+const commit=app.slice(app.indexOf('let committing=false;'),app.indexOf('const options='));
 let rendered=0,notified=0,fail=true;const old={id:'old'},next={id:'new'};
 const ctx={state:old,dossierEditorMode:false,validate:x=>x,CampaignCore:{saveData(){if(fail)throw Error('quota');}},KEY:'test',$:()=>({}),render(){rendered++;},notify(){notified++;}};
-vm.createContext(ctx);vm.runInContext(commit,ctx);assert.equal(ctx.commit(next,'Saved'),'quota');assert.equal(ctx.state,old);assert.equal(rendered,0);assert.equal(notified,0);fail=false;assert.equal(ctx.commit(next,'Saved'),null);assert.equal(ctx.state,next);assert.equal(rendered,1);assert.equal(notified,1);
+(async()=>{vm.createContext(ctx);vm.runInContext(commit,ctx);assert.equal(await ctx.commit(next,'Saved'),'quota');assert.equal(ctx.state,old);assert.equal(rendered,0);assert.equal(notified,0);fail=false;assert.equal(await ctx.commit(next,'Saved'),null);assert.equal(ctx.state,next);assert.equal(rendered,1);assert.equal(notified,1);
 console.log('Reliability tests passed: missing catalogue stats, incompatible modifiers and hosts, partial known mass, legacy migration, write guards and failed resource commit.');
+
+})().catch(e=>{console.error(e);process.exitCode=1;});

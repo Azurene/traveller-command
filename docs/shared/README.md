@@ -1,5 +1,7 @@
 # Traveller Command 2.0 — Shared Campaign Core
 
+> **v3.0 storage update:** IndexedDB is now authoritative after explicit migration. See [IndexedDB migration and recovery](INDEXEDDB.md) before upgrading. Older localStorage descriptions below describe historical releases.
+
 This is the first integrated release. The five interfaces remain independent, but they read and write through a common versioned storage adapter. No database, server-side processing or new npm dependencies.
 
 ## Upgrade safely

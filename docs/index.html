@@ -29,6 +29,7 @@
       <hr><h3>Restore or consolidate backups</h3><p>Choose a unified backup or several individual application JSON backups. Missing applications are not erased.</p>
       <input id="coreFiles" type="file" accept=".json,application/json" multiple aria-label="Choose campaign backup files">
       <div id="coreRestoreArea" hidden><div id="coreRestoreRows" class="core-rows"></div><button id="coreRestore" class="primary">Restore selected applications</button></div>
+      <p><a href="shared/indexeddb-check.html" target="_blank" rel="noopener">Run isolated IndexedDB browser diagnostic</a></p>
       <p id="coreMessage" role="status">Close other editing tabs before restoring. Keep private exports outside GitHub.</p>
     </section>
     <section aria-labelledby="player-title">
@@ -52,8 +53,8 @@
     <footer><span>TRAVELLER / CAMPAIGN TOOLKIT</span><span>Unofficial Referee utility &middot; No backend required</span></footer>
   </main>
   <script src="shared/traveller-utils.js"></script><script src="shared/traveller-rules.js"></script><script src="shared/campaign-storage.js"></script><script src="shared/campaign-schema.js"></script>
-<script src="shared/campaign-core.js"></script>
-  <script src="shared/campaign-backup.js"></script>
-  <script src="shared/release.js"></script>
+<script src="shared/campaign-core.js"></script><script src="shared/campaign-indexeddb.js"></script><script src="shared/campaign-database-core.js"></script><script src="shared/campaign-bootstrap.js"></script>
+  <script type="application/x-traveller-script" data-tc-src="shared/campaign-backup.js"></script>
+  <script type="application/x-traveller-script" data-tc-src="shared/release.js"></script>
 </body>
 </html>

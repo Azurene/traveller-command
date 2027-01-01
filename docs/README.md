@@ -1,5 +1,7 @@
 # Traveller Campaign Toolkit
 
+> **v3.0 storage update:** IndexedDB is now authoritative after explicit migration. See [IndexedDB migration and recovery](shared/INDEXEDDB.md) before upgrading. Older localStorage descriptions below describe historical releases.
+
 One static repository containing five Traveller applications with a shared campaign core. The `docs/index.html` file is the launcher. No build step, production server-side code, account system, API keys or external libraries are required.
 
 This repository edition deliberately starts with empty personal records and generic templates. It retains GU, TL10, the Connected Suite character transfer format, and the original localStorage keys. The private campaign starter data is delivered in a **separate ZIP**. Do not commit that ZIP or your own backups to this repository.

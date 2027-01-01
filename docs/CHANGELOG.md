@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0 — IndexedDB Migration
+
+- Native IndexedDB domain transactions with revision checks and atomic selective restore.
+- Explicit legacy migration with private safety export and original localStorage retained.
+- Asynchronous save paths, pending/error feedback, failed-draft recovery, and cross-tab refresh.
+- Unified JSON backup format retained; isolated browser diagnostic and transaction-contract tests added.
+- No external dependencies, private catalogue content or server configuration changes.
+
 ## 1.0 - Repository edition
 
 - Combined the four Connected Suite applications and Campaign Tracker Autosave into one static repository.

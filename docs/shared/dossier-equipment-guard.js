@@ -10,6 +10,6 @@ function check(before,after,id,owner){
  for(const k of ['acquisition','sale','catalogueId','catalogueRevision'])req(equal(old.inventory?.[k],next.inventory?.[k]),'Acquisition, sale and catalogue links cannot be changed here.');
  return true;
 }
-function save(core,key,original,next){if(!equal(core.read('resourceCommand'),original))throw Error('Inventory changed while the editor was open. Cancel and reopen before saving.');core.saveData(key,next);}
+function save(core,key,original,next){if(!equal(core.read('resourceCommand'),original))throw Error('Inventory changed while the editor was open. Cancel and reopen before saving.');return core.saveData(key,next);}
 const api={check,save};root.DossierEquipmentGuard=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);
