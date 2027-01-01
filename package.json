@@ -1,12 +1,12 @@
 {
   "name": "traveller",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "Traveller campaign management suite",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "npm run test:architecture && npm run test:core && npm run test:equipment && npm run test:transfer && npm run test:lifepath && npm run test:server",
+    "test": "npm run test:architecture && npm run test:performance && npm run test:core && npm run test:equipment && npm run test:transfer && npm run test:lifepath && npm run test:server",
     "start": "node server.cjs",
     "dev": "node --watch server.cjs",
     "test:core": "node docs/shared/core-tests.js",
@@ -22,7 +22,8 @@
     "test:dossier": "node docs/shared/dossier-equipment-tests.js",
     "test:catalogue": "node docs/shared/equipment-catalogue-tests.js",
     "test:reliability": "node docs/shared/reliability-tests.js",
-    "test:equipment-architecture": "node docs/shared/equipment-architecture-tests.js"
+    "test:equipment-architecture": "node docs/shared/equipment-architecture-tests.js",
+    "test:performance": "node docs/shared/performance-tests.js"
   },
   "repository": {
     "type": "git",

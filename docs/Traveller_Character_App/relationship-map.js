@@ -36,7 +36,8 @@ const RelationshipMap = (() => {
     const others=[...g.nodes.values()].filter(n=>n.kind!=='Traveller');
     // A stable two-sided layout, with shared contacts ordered by their linked owners.
     const rank=new Map(travellers.map((n,i)=>[n.id,i]));
-    const average=n=>{const indices=g.edges.filter(e=>e.to===n.id).map(e=>rank.get(e.from)).filter(Number.isFinite);return indices.length?indices.reduce((a,b)=>a+b,0)/indices.length:Infinity;};
+    const ranks=new Map();for(const e of g.edges){const i=rank.get(e.from);if(!Number.isFinite(i))continue;const v=ranks.get(e.to)||{sum:0,count:0};v.sum+=i;v.count++;ranks.set(e.to,v);}
+    const average=n=>{const v=ranks.get(n.id);return v?v.sum/v.count:Infinity;};
     others.sort((a,b)=>average(a)-average(b)||a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
     const height=Math.max(360,Math.max(travellers.length,others.length)*100);
     const place=(list,x)=>list.forEach((n,i)=>result.set(n.id,{x,y:70+(height-140)*(i+.5)/Math.max(1,list.length)}));
@@ -45,6 +46,10 @@ const RelationshipMap = (() => {
   }
   let focus='',search='',type='',direction='',visibility='all',includeArchived=false,includeUnassigned=false,labels=true;
   let selection=null, graph,visible,positions,view,svg,drag=null;
+  let nodeElements=new Map(),incidentEdges=new Map(),dragFrame=null;
+  function cancelDragFrame(){if(dragFrame!==null){cancelAnimationFrame(dragFrame);dragFrame=null;}}
+  function updateNode(id){const p=positions.get(id),node=nodeElements.get(id);if(node)node.setAttribute('transform',`translate(${p.x} ${p.y})`);for(const edge of incidentEdges.get(id)||[]){const geo=geometry(edge.e,edge.i,edge.group);for(const path of edge.paths)path.setAttribute('d',geo.d);if(edge.label){edge.label.setAttribute('x',geo.lx);edge.label.setAttribute('y',geo.ly+2);edge.background.setAttribute('x',geo.lx-edge.label.textContent.length*3.6-5);edge.background.setAttribute('y',geo.ly-12);}}}
+  function queueNode(id){if(dragFrame!==null)return;const target=svg;dragFrame=requestAnimationFrame(()=>{dragFrame=null;if(svg===target&&target.isConnected)updateNode(id);});}
   function filterGraph(g){
     const query=search.trim().toLowerCase();
     const matches=n=>[n.name,n.kind,n.record.occupation,n.record.affiliation,n.record.location].join(' ').toLowerCase().includes(query);
@@ -99,6 +104,7 @@ const RelationshipMap = (() => {
   }
   const edgeTitle=e=>graph.nodes.get(e.from).name+' '+Connections.arrow(e.direction)+' '+graph.nodes.get(e.to).name;
   function draw(target=svg,interactive=true){
+    if(interactive){cancelDragFrame();nodeElements=new Map();incidentEdges=new Map();}
     target.replaceChildren();
     const defs=el('defs');
     Object.entries(colors).forEach(([k,c])=>{const m=el('marker',{id:'rm-arrow-'+k,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'});m.append(el('path',{d:'M 0 0 L 10 5 L 0 10 z',fill:c}));defs.append(m);});target.append(defs);
@@ -114,10 +120,11 @@ const RelationshipMap = (() => {
       g.append(el('path',{class:'rm-visible-edge',d:geo.d,stroke:color,'stroke-width':active?4:2.2,fill:'none',...(['outgoing','mutual'].includes(e.direction)?{'marker-end':`url(#rm-arrow-${colorKey})`}:{}),...(['incoming','mutual'].includes(e.direction)?{'marker-start':`url(#rm-arrow-${colorKey})`}:{}),...(e.rel.archived?{'stroke-dasharray':'7 5'}:{})}));
       if(labels){const label=short(e.rel.type+(e.rel.archived?' · archived':''),25);g.append(el('rect',{x:geo.lx-label.length*3.6-5,y:geo.ly-12,width:label.length*7.2+10,height:20,rx:4,fill:'#0c131c',stroke:color,'stroke-opacity':.35}));g.append(el('text',{x:geo.lx,y:geo.ly+2,'text-anchor':'middle','font-size':12,fill:color},label));}
       target.append(g);
+      if(interactive){const record={e,i,group,paths:[...g.querySelectorAll('path')],label:g.querySelector('text'),background:g.querySelector('rect')};for(const id of new Set([e.from,e.to])){if(!incidentEdges.has(id))incidentEdges.set(id,[]);incidentEdges.get(id).push(record);}}
     });
     for(const n of visible.nodes){const p=positions.get(n.id),active=interactive&&selection?.kind==='node'&&selection.id===n.id;const g=el('g',{transform:`translate(${p.x} ${p.y})`,...(interactive?{'data-node':n.id,tabindex:0,role:'button','aria-label':n.name+' · '+n.kind}:{})});
       g.append(el('title',{},n.name+' · '+n.kind));g.append(el('rect',{x:-91,y:-27,width:182,height:54,rx:8,fill:active?'#1d3541':'#14212e',stroke:nodeColors[n.kind],'stroke-width':active?3:1.5,...(n.kind==='Unlinked'?{'stroke-dasharray':'4 3'}:{})}));
-      g.append(el('text',{x:0,y:-3,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#e6edf3'},short(n.name)));g.append(el('text',{x:0,y:15,'text-anchor':'middle','font-size':11,fill:nodeColors[n.kind]},n.kind==='Unlinked'?'Unlinked · '+short(n.owner.name,15):n.kind==='NPC'?'Shared NPC':'Traveller'));target.append(g);
+      g.append(el('text',{x:0,y:-3,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#e6edf3'},short(n.name)));g.append(el('text',{x:0,y:15,'text-anchor':'middle','font-size':11,fill:nodeColors[n.kind]},n.kind==='Unlinked'?'Unlinked · '+short(n.owner.name,15):n.kind==='NPC'?'Shared NPC':'Traveller'));target.append(g);if(interactive)nodeElements.set(n.id,g);
     }
   }
   const row=(label,value)=>value!==''&&value!==null&&value!==undefined?`<p><strong>${esc(label)}:</strong> ${esc(value)}</p>`:'';
@@ -149,14 +156,14 @@ const RelationshipMap = (() => {
     const data=new XMLSerializer().serializeToString(out);const url=URL.createObjectURL(new Blob([data],{type:'image/svg+xml;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='relationship-map-'+(state.session.replace(/[^a-z0-9-]+/gi,'-')||'campaign')+'_PRIVATE.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   function mount(){
-    svg=$('rmSvg');graph=model(state);positions=defaultPositions(graph);for(const p of state.relationshipMap?.positions||[])if(positions.has(p.id))positions.set(p.id,{x:p.x,y:p.y});drag=null;
+    cancelDragFrame();svg=$('rmSvg');graph=model(state);positions=defaultPositions(graph);for(const p of state.relationshipMap?.positions||[])if(positions.has(p.id))positions.set(p.id,{x:p.x,y:p.y});drag=null;
     refresh();
-    $('rmSearch').addEventListener('input',e=>{search=e.target.value;refresh();});
+    const searchInput=$('rmSearch'),searchRefresh=TravellerUtils.debounce(()=>{if(searchInput.isConnected&&page==='relationshipMap')refresh();});searchInput.addEventListener('input',e=>{search=e.target.value;searchRefresh();});
     for(const [id,fn] of Object.entries({rmFocus:v=>focus=v,rmType:v=>type=v,rmDirection:v=>direction=v,rmVisibility:v=>visibility=v,rmArchived:v=>includeArchived=v,rmUnassigned:v=>includeUnassigned=v,rmLabels:v=>labels=v}))$(id).addEventListener('change',e=>{fn(e.target.type==='checkbox'?e.target.checked:e.target.value);refresh(id!=='rmLabels');});
     svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?.85:1.18,world(e));},{passive:false});
     svg.addEventListener('pointerdown',e=>{if(e.button!==0)return;const n=e.target.closest('[data-node]'),edge=e.target.closest('[data-edge]');if(edge&&!n)return;const p=world(e);drag={pointer:e.pointerId,id:n?.dataset.node||'',start:p,clientX:e.clientX,clientY:e.clientY,original:n?{...positions.get(n.dataset.node)}:{...view},moved:false};svg.setPointerCapture(e.pointerId);});
-    svg.addEventListener('pointermove',e=>{if(!drag||drag.pointer!==e.pointerId)return;if(Math.hypot(e.clientX-drag.clientX,e.clientY-drag.clientY)>4)drag.moved=true;if(!drag.moved)return;svg.classList.add('rm-dragging');const p=world(e);if(drag.id){positions.set(drag.id,{x:clamp(drag.original.x+p.x-drag.start.x,-100000,100000),y:clamp(drag.original.y+p.y-drag.start.y,-100000,100000)});draw();}else{view.x+=drag.start.x-p.x;view.y+=drag.start.y-p.y;setView();}});
-    const finish=(e,cancel=false)=>{if(!drag||drag.pointer!==e.pointerId)return;const d=drag;drag=null;svg.classList.remove('rm-dragging');if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId);if(d.id){if(d.moved){if(cancel){positions.set(d.id,d.original);draw();}else savePosition(d.id);}else if(!cancel)choose('node',d.id);}};
+    svg.addEventListener('pointermove',e=>{if(!drag||drag.pointer!==e.pointerId)return;if(Math.hypot(e.clientX-drag.clientX,e.clientY-drag.clientY)>4)drag.moved=true;if(!drag.moved)return;svg.classList.add('rm-dragging');const p=world(e);if(drag.id){positions.set(drag.id,{x:clamp(drag.original.x+p.x-drag.start.x,-100000,100000),y:clamp(drag.original.y+p.y-drag.start.y,-100000,100000)});queueNode(drag.id);}else{view.x+=drag.start.x-p.x;view.y+=drag.start.y-p.y;setView();}});
+    const finish=(e,cancel=false)=>{if(!drag||drag.pointer!==e.pointerId)return;const d=drag;drag=null;svg.classList.remove('rm-dragging');if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId);if(d.id){cancelDragFrame();if(d.moved){if(cancel)positions.set(d.id,d.original);updateNode(d.id);if(!cancel)savePosition(d.id);}else if(!cancel)choose('node',d.id);}};
     svg.addEventListener('pointerup',e=>finish(e));svg.addEventListener('pointercancel',e=>finish(e,true));svg.addEventListener('lostpointercapture',e=>finish(e,true));
     svg.addEventListener('click',e=>{const edge=e.target.closest('[data-edge]');if(edge)choose('edge',edge.dataset.edge);});
     svg.addEventListener('keydown',e=>{const n=e.target.closest('[data-node]'),edge=e.target.closest('[data-edge]');if(e.key==='Enter'||e.key===' '){if(n||edge){e.preventDefault();choose(n?'node':'edge',n?n.dataset.node:edge.dataset.edge,true);}}else if(n&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();const id=n.dataset.node,p=positions.get(id),step=e.shiftKey?40:10;positions.set(id,{x:clamp(p.x+(e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0),-100000,100000),y:clamp(p.y+(e.key==='ArrowDown'?step:e.key==='ArrowUp'?-step:0),-100000,100000)});savePosition(id);choose('node',id,true);}});

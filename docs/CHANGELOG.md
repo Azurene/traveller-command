@@ -58,3 +58,11 @@ Validation: all JavaScript passed syntax checks; the existing transfer and Lifep
 - Reuse one resolved equipment model per dossier render or refresh; keep physical mass accounting independent of mechanical approval.
 - Track catalogue definition revisions on acquisition/relink without changing owned statistics or acquisition history.
 - Add equipment architecture regression tests. Existing storage keys, JSON backup version, private catalogue import and dependency-free server remain unchanged.
+
+## 2.7.0 - Performance optimization
+
+- Revision-aware parsed campaign cache with detached reads and existing stale-save guards.
+- Snapshot indexes, one resource read per party render and cached quick-check equipment models.
+- Active-page Resource Command rendering, catalogue/ledger/change-log pagination and debounced search.
+- Incremental relationship-map dragging and precomputed layout ranks.
+- Performance regression tests; no data migration or new dependencies.

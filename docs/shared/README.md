@@ -70,3 +70,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md). The core now delegates storage access an
 ## Equipment architecture (v2.6)
 
 See [EQUIPMENT_ARCHITECTURE.md](EQUIPMENT_ARCHITECTURE.md) for native editing, compatibility validation, catalogue revision tracking and tests.
+
+## Performance optimization (v2.7)
+
+See [PERFORMANCE.md](PERFORMANCE.md) for cache semantics, indexed lookups, pagination, relationship-map updates and regression tests.

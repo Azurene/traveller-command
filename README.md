@@ -23,3 +23,5 @@ You can also run `node server.cjs` directly. `HOST` can be `127.0.0.1` (default)
 See [Shared Architecture v2.5](docs/shared/ARCHITECTURE.md) for module ownership, test commands and the future IndexedDB migration.
 
 See [Equipment Architecture v2.6](docs/shared/EQUIPMENT_ARCHITECTURE.md) for the native equipment editor, catalogue revision links and calculation pipeline.
+
+See [Performance Optimization v2.7](docs/shared/PERFORMANCE.md) for revision-aware caching, targeted rendering, pagination and map updates.
