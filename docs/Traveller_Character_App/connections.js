@@ -68,17 +68,26 @@ const Connections = (() => {
     }
     return added;
   }
-  const find = id => state.characters.find(c=>c.dossierId===id);
+  let connectionIndexCache=null;
+  function resetIndex(){connectionIndexCache=null;}
+  function connectionIndex(){
+    if(connectionIndexCache)return connectionIndexCache;
+    const rows=[],byNpc=new Map(),byDossier=new Map(),npcById=new Map();
+    for(const c of state.characters){byDossier.set(c.dossierId,c);for(const r of c.connections||[]){const row={c,r};rows.push(row);if(r.npcId){const list=byNpc.get(r.npcId)||[];list.push(row);byNpc.set(r.npcId,list);}}}
+    for(const n of state.npcDirectory||[])npcById.set(n.id,n);
+    return connectionIndexCache={rows,byNpc,byDossier,npcById};
+  }
+  const find = id => connectionIndex().byDossier.get(id);
   const npcList = () => state.npcDirectory ??= [];
-  const findNpc = id => npcList().find(n=>n.id===id);
+  const findNpc = id => connectionIndex().npcById.get(id);
   const nameOf = r => find(r.targetId)?.name || findNpc(r.npcId)?.name || r.name;
   const npcAction = (a,label,n,cls='small-btn') => btn('conn-npc-'+a,label,n?`data-npc="${esc(n.id)}"`:'',cls);
   const npcLabel = n => n.name + (n.affiliation?' · '+n.affiliation:'') + ' ['+n.id.slice(-8)+']';
   const npcOption = (n,sel) => `<option value="${esc(n.id)}" ${n.id===sel?'selected':''}>${esc(npcLabel(n))}</option>`;
-  const npcRows = n => all().filter(x=>x.r.npcId===n.id);
+  const npcRows = n => connectionIndex().byNpc.get(n.id)||[];
   const duplicateNpc = (c,id,except) => c.connections.some(r=>r!==except&&r.npcId===id);
   const sameUnlinked = (c,n,except) => c.connections.some(r=>r!==except&&!r.npcId&&!r.targetId&&norm(r.name)===norm(n.name));
-  const all = () => state.characters.flatMap(c=>(c.connections||[]).map(r=>({c,r})));
+  const all = () => connectionIndex().rows;
   const tone = r => ['Enemy','Rival'].includes(r.type)?'bad':['Ally','Contact'].includes(r.type)?'good':'warn';
   const attr = (c,r) => `data-owner="${esc(c.dossierId)}"${r?` data-rel="${esc(r.id)}"`:''}`;
   const action = (a,label,c,r,cls='small-btn') => btn('conn-'+a,label,attr(c,r),cls);
@@ -100,12 +109,14 @@ const Connections = (() => {
     return `<div class="connection-map"><div class="connection-hub">${esc(c.name)}<small>Selected Traveller</small></div><div class="connection-spokes">${active.map(({c:owner,r})=>{const incoming=owner!==c;const target=incoming?owner:find(r.targetId);return `<div class="connection-spoke"><span aria-hidden="true">${arrow(r.direction,incoming)}</span>${target?action('open',esc(target.name),target):findNpc(r.npcId)?npcAction('view',esc(nameOf(r)),findNpc(r.npcId)):`<span class="connection-node">${esc(nameOf(r))}</span>`}<small>${esc(r.type)}${r.direction==='asymmetric'?' / '+esc(r.reverse.type):''} · ${esc(directionLabels[incoming&&r.direction==='outgoing'?'incoming':incoming&&r.direction==='incoming'?'outgoing':r.direction||'outgoing'])}</small></div>`;}).join('')}</div></div>`;
   }
   function dossier(c){
+    resetIndex();
     const rows=all().filter(x=>x.c===c||x.r.targetId===c.dossierId);
     const own=rows.filter(x=>x.c===c),incoming=rows.filter(x=>x.c!==c);
     return `<section class="panel connections-panel" id="dossierConnections"><div class="panel-head"><div><h3>Connections</h3><p>${own.filter(x=>!x.r.archived).length} owned records · ${incoming.filter(x=>!x.r.archived).length} linked from other dossiers · Referee view</p></div><div class="actions">${action('add','+ Add connection',c,null,'primary')}${action('export','Export known connections',c)}</div></div>${network(c,rows)}${!rows.length?'<p>No connections recorded. Add an NPC, organisation or another Traveller.</p>':''}<div class="connection-grid">${rows.filter(x=>!x.r.archived).map(x=>card(x.c,x.r,x.c!==c)).join('')}</div>${rows.some(x=>x.r.archived)?`<details><summary>Archived connections</summary><div class="connection-grid">${rows.filter(x=>x.r.archived).map(x=>card(x.c,x.r,x.c!==c)).join('')}</div></details>`:''}</section>`;
   }
   let search='', filter='All', visibility='All', ownerFilter='', archived=false, directionFilter='All';
   function directory(){
+    resetIndex();
     const rows=all(), typesHere=[...new Set([...types,...rows.flatMap(x=>sides(x.r).map(v=>v.type))])];
     const matches=rows.filter(({c,r})=>(archived||!r.archived)&&(!ownerFilter||ownerFilter===c.dossierId||ownerFilter===r.targetId)&&(directionFilter==='All'||r.direction===directionFilter)&&sides(r).some(v=>(filter==='All'||filter===v.type)&&(visibility==='All'||v.known===(visibility==='Known')))&&[c.name,nameOf(r),r.name,r.type,r.reverse?.type,r.affiliation,r.location,r.occupation,findNpc(r.npcId)?.affiliation,findNpc(r.npcId)?.location,findNpc(r.npcId)?.occupation].join(' ').toLowerCase().includes(search.toLowerCase()));
     const grouped=state.characters.map(c=>({c,rows:matches.filter(x=>x.c===c)})).filter(g=>g.rows.length);
