@@ -172,18 +172,33 @@ const Connections = (() => {
   }
   function npcEditor(n=null,promote=null){
     const r=promote?.r;
-    const owned=!!n?.sourceId&&!!CampaignCore.read('characterFoundry')?.characters.some(c=>c.id===n.sourceId&&c.type==='NPC');
+    const foundry=CampaignCore.read('characterFoundry');
+    const foundryRecord=n?.sourceId&&foundry?.characters.find(c=>c.id===n.sourceId&&c.type==='NPC');
+    const owned=!!foundryRecord;
     const old=n||{id:uid(),name:r?.name||'',occupation:r?.occupation||'',affiliation:r?.affiliation||'',location:r?.location||'',status:'Active',contact:'',gmNotes:'',sourceId:''};
-    openModal(n?'Edit shared NPC':'Create shared NPC',`<p>${promote?'Create a shared identity and link this existing relationship without changing its history or visibility. If this NPC already exists, cancel and use Edit connection to link it.':owned?'Identity fields are managed in Character Foundry. Edit contact details and local Referee notes here.':'Shared identity information is Referee-only. Editing it updates all linked dossier views, not relationship-specific notes.'}</p><div class="form-grid">${input('name','NPC name',old.name)}${input('status','NPC status',old.status)}${input('occupation','Occupation',old.occupation)}${input('affiliation','Affiliation',old.affiliation)}${input('location','Location',old.location)}${input('contact','Contact details',old.contact)}${area('gmNotes','Shared Referee notes',old.gmNotes)}</div>`,async f=>{
-      const next={...old};for(const k of npcFields.filter(k=>k!=='sourceId'&&(!owned||['contact','gmNotes'].includes(k))))next[k]=String(f.get(k)||'').trim();
+    openModal(n?'Edit shared NPC':'Create shared NPC',`<p>${promote?'Create a shared identity and link this existing relationship without changing its history or visibility. If this NPC already exists, cancel and use Edit connection to link it.':owned?'Foundry-linked identity fields update Character Foundry and the shared Connections directory together. Contact details and Referee notes remain local to Connections.':'Shared identity information is Referee-only. Editing it updates all linked dossier views, not relationship-specific notes.'}</p><div class="form-grid">${input('name','NPC name',old.name)}${input('status','NPC status',old.status)}${input('occupation','Occupation',old.occupation)}${input('affiliation','Affiliation',old.affiliation)}${input('location','Location',old.location)}${input('contact','Contact details',old.contact)}${area('gmNotes','Shared Referee notes',old.gmNotes)}</div>`,async f=>{
+      const next={...old};for(const k of npcFields.filter(k=>k!=='sourceId'))next[k]=String(f.get(k)||'').trim();
       check(next.name&&next.status,'NPC name and status are required.');
       if(!n&&npcList().some(x=>norm(x.name)===norm(next.name))&&!confirm('An NPC with this name already exists. Create a separate identity anyway?'))throw Error('Cancelled. Use the existing NPC if appropriate.');
+      if(owned){
+        const nextFoundry=clone(foundry),target=nextFoundry.characters.find(c=>c.id===n.sourceId&&c.type==='NPC');
+        if(!target)throw Error('The linked Foundry NPC could not be found. Refresh and try again.');
+        Object.assign(target,{name:next.name,role:next.occupation,faction:next.affiliation,location:next.location,status:next.status});
+        const nextCommand=clone(state),nextNpc=nextCommand.npcDirectory.find(x=>x.id===n.id);
+        if(!nextNpc)throw Error('The shared NPC record could not be found. Refresh and try again.');
+        Object.assign(nextNpc,next);
+        nextCommand.history.unshift({session:state.session,date:new Date().toISOString(),name:next.name,action:'Shared NPC and Foundry identity edited',detail:'Updated the linked Foundry NPC and shared Connections identity.'});
+        const backup=CampaignCore.snapshot(),expected=CampaignCore.snapshot();
+        backup.applications.characterCommand=nextCommand;backup.applications.characterFoundry=nextFoundry;
+        CampaignCore.restore(backup,['characterCommand','characterFoundry'],expected);
+        state=validate(CampaignCore.loadData(KEY));render();if(storageOK)notice('Updated '+next.name+' in Character Foundry and Connections.');
+        return;
+      }
       if(n)npcList()[npcList().indexOf(n)]=next;else npcList().push(next);
       if(promote){r.npcId=next.id;r.history.push(event(state.session,'Linked shared NPC','Linked to '+next.name));log(promote.c,'Connection linked',next.name);}
       log({name:next.name},n?'Shared NPC edited':'Shared NPC created','Shared identity saved.');
       await save();render();if(storageOK)notice('Shared NPC saved.');
     });
-    if(owned)for(const k of ['name','status','occupation','affiliation','location'])$('dialogBody').querySelector('[name='+k+']').readOnly=true;
   }
   async function deleteNpc(n){
     const rows=npcRows(n), count=rows.length;
