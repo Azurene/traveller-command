@@ -74,6 +74,24 @@ function makeCharacter({method,role,experience,combatant,type,name,faction,locat
  }
  return c;
 }
+async function rerollCreation(c){
+ const requested=prompt('Occupation template for this NPC:\n'+state.settings.roles.map(r=>r.name).join(', '),c.role||'');
+ if(requested===null)return;
+ const role=state.settings.roles.find(r=>r.name.toLowerCase()===requested.trim().toLowerCase());
+ if(!role){notice('Choose one of the listed occupation templates, then try again.');return;}
+ const rawExperience=prompt('Experience level: 0 Green, 1 Average, 2 Experienced, or 3 Elite.',String(Number.isInteger(c.experience)?c.experience:1));
+ if(rawExperience===null)return;
+ const experience=Number(rawExperience);
+ if(!validInt(experience,0,3)){notice('Experience must be 0, 1, 2, or 3.');return;}
+ const termCount=Math.max(1,experience+1);
+ if(!confirm(`Replace ${c.name}'s characteristics, skills, career terms and creation history with a fresh ${role.name} (${XP[experience]}) NPC profile? Existing identity, connections, resources and notes will remain.`))return;
+ const fresh=makeCharacter({method:'quick',role,experience,combatant:role.combatant,type:c.type,name:c.name,faction:c.faction,location:c.location,hooks:false});
+ const now=()=>new Date().toISOString();
+ const terms=Array.from({length:termCount},(_,i)=>({career:role.name,rank:'',years:4,notes:`Generated career term ${i+1} for the ${role.name} template. Review against the NPC's actual history.`}));
+ const log=terms.map((t,i)=>({age:18+i*4,text:`Rerolled term ${i+1}: ${role.name}.`,at:now()}));
+ Object.assign(c,{role:role.name,combatant:role.combatant,experience,creation:'quick',age:18+termCount*4,attributes:fresh.attributes,skills:fresh.skills,terms,gear:fresh.gear,benefits:'',lifepathEquipment:'',lifepathBackground:`Creation rerolled from Connections using the ${role.name} occupation template at ${XP[experience]} experience. Review the generated terms before play.`,lifepathSource:{schema:'traveller-character-foundry-reroll',version:1,role:role.name,experience,log}});
+ validate(state);await save();renderAll();notice(`${c.name} creation rerolled as ${role.name}. Review the career and history tabs.`);
+}
 function option(v,label,selected){return `<option value="${esc(v)}"${String(v)===String(selected)?' selected':''}>${esc(label)}</option>`;}
 function renderDefaults(){const s=state.settings;document.title=s.title;$('settingsSummary').innerHTML=`<p><strong>${esc(s.currency)}</strong> · TL${s.tlCeiling} purchasing ceiling</p><p>${s.roles.length} role templates · ${Object.keys(s.skills).length} core skills</p>`;$('role').innerHTML=s.roles.map(r=>option(r.name,r.name)).join('');for(const k of ['factions','locations'])$(k).innerHTML=s[k].map(x=>`<option value="${esc(x)}"></option>`).join('');}
 function renderMetrics(){const a=state.characters.filter(c=>!c.archived);$('metrics').innerHTML=[['Active characters',a.length],['NPCs',a.filter(c=>c.type==='NPC').length],['Player characters',a.filter(c=>c.type==='PC').length],['Archived',state.characters.length-a.length]].map(([k,v])=>`<div class="metric"><span>${k}</span><strong>${v}</strong></div>`).join('');}
@@ -85,6 +103,7 @@ function renderEditor(){const c=current();if(!c){$('editor').innerHTML='<div cla
  const tabs=[['overview','Overview'],['skills','Skills & checks'],['story','Story & relationships'],['career','Career & benefits'],['equipment','Equipment']];
  $('editor').innerHTML=`<div class="sectionhead"><div><div class="eyebrow">03 / CHARACTER DOSSIER</div><h2 id="charHeading">${esc(c.name)}</h2><p class="muted" id="charSub">${esc(c.role)} · ${c.type} · ${c.creation==='quick'?XP[c.experience]+' / '+(c.combatant?'Combatant':'Non-combatant'):'Manual development'}${c.archived?' · Archived':''}</p></div><div class="actions"><button id="dup">Duplicate</button><button id="archive">${c.archived?'Unarchive':'Archive'}</button><button class="danger" id="delete">Delete</button></div></div><div class="actions"><button id="gmExport">Export GM dossier (.md)</button><button id="publicExport">Export public profile (.md)</button></div><div class="tabs" role="tablist">${tabs.map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" data-tab="${v}">${l}</button>`).join('')}</div><div id="tabBody"></div>`;
  $('editor').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderEditor();});
+ if(c.type==='NPC'&&c.creation==='manual'){const b=document.createElement('button');b.className='secondary';b.textContent='Reroll full creation';b.title='Replace generated stats, skills, terms and creation history';b.onclick=()=>rerollCreation(c);$('editor').querySelector('.sectionhead .actions')?.prepend(b);}
  $('dup').onclick=async ()=>{const d=clone(c);d.id=uid();delete d.sourceId;delete d.lifepathSource;d.name+=' (copy)';d.archived=false;state.characters.push(d);state.selectedId=d.id;await save();renderAll();};
  $('archive').onclick=async ()=>{c.archived=!c.archived;await save();renderAll();};
  $('delete').onclick=async ()=>{if(confirm('Permanently delete '+c.name+'? Export a backup first if needed.')){state.characters=state.characters.filter(x=>x.id!==c.id);state.selectedId=state.characters[0]?.id??null;await save();renderAll();}};
