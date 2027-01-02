@@ -190,7 +190,7 @@ const Connections = (() => {
         nextCommand.history.unshift({session:state.session,date:new Date().toISOString(),name:next.name,action:'Shared NPC and Foundry identity edited',detail:'Updated the linked Foundry NPC and shared Connections identity.'});
         const backup=CampaignCore.snapshot(),expected=CampaignCore.snapshot();
         backup.applications.characterCommand=nextCommand;backup.applications.characterFoundry=nextFoundry;
-        CampaignCore.restore(backup,['characterCommand','characterFoundry'],expected);
+        await CampaignCore.restore(backup,['characterCommand','characterFoundry'],expected);
         state=validate(CampaignCore.loadData(KEY));render();if(storageOK)notice('Updated '+next.name+' in Character Foundry and Connections.');
         return;
       }
